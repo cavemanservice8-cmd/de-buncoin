@@ -1,0 +1,6 @@
+{
+  "name": "Gouden Jackpot",
+  "description": "Gratis virtuele Nederlandse gokkast puur voor vermaak, met 5 rollen, 18 winlijnen, retro casinogeluiden en virtueel speeltegoed.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
