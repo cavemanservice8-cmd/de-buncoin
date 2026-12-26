@@ -4,6 +4,7 @@ import { CelebrationCanvas } from './components/CelebrationCanvas';
 import { type HatchStage } from './components/CoinHatchOverlay';
 import { type CoinFlipPhase, type CoinSide, ControlDeck } from './components/ControlDeck';
 import { InfoModal } from './components/InfoModal';
+import { HuntersCounter } from './components/HuntersCounter';
 import { MarqueeHeader } from './components/MarqueeHeader';
 import { PullLever } from './components/PullLever';
 import { type ReelColumnState, ReelGrid } from './components/ReelGrid';
@@ -955,7 +956,7 @@ export default function App() {
   const effectiveVolumePct = muted ? 0 : Math.round(volume * 100);
 
   return (
-    <div className="relative min-h-dvh w-full overflow-x-hidden flex flex-col items-center justify-center px-2 sm:px-5 pt-4 pb-2 sm:py-3">
+    <div className="relative min-h-dvh w-full overflow-x-hidden flex flex-col items-center justify-center px-2 sm:px-5 pt-4 pb-14 sm:py-3">
       <TheaterBackground />
       <CelebrationCanvas active={isCelebrating} isBigWin={isBigWin} />
 
@@ -1093,6 +1094,7 @@ export default function App() {
         currentBet={bet}
         onClose={() => setInfoOpen(false)}
       />
+      <HuntersCounter />
     </div>
   );
 }
