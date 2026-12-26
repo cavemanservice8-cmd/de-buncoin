@@ -8,6 +8,7 @@ import {
   type WinningLine,
 } from '../types/slot';
 import { formatPoints } from '../utils/format';
+import { CoinHatchOverlay, type HatchStage } from './CoinHatchOverlay';
 import { SlotSymbol } from './SlotSymbol';
 
 export interface ReelColumnState {
@@ -23,6 +24,9 @@ interface ReelGridProps {
   isCelebrating: boolean;
   isSpinning: boolean;
   lastWinBanner: { amount: number; label: string } | null;
+  hatchStage: HatchStage;
+  hatchTotalCashout: number;
+  hatchRemainingBalance: number;
 }
 
 export const ReelGrid: React.FC<ReelGridProps> = ({
@@ -31,6 +35,9 @@ export const ReelGrid: React.FC<ReelGridProps> = ({
   isCelebrating,
   isSpinning,
   lastWinBanner,
+  hatchStage,
+  hatchTotalCashout,
+  hatchRemainingBalance,
 }) => {
   const [hoveredLineId, setHoveredLineId] = useState<number | null>(null);
 
@@ -404,6 +411,13 @@ export const ReelGrid: React.FC<ReelGridProps> = ({
                   </div>
                 </div>
               )}
+
+              {/* Iron cashout hatch & coin spitter strictly inside the reel window */}
+              <CoinHatchOverlay
+                stage={hatchStage}
+                totalCashout={hatchTotalCashout}
+                remainingBalance={hatchRemainingBalance}
+              />
             </div>
           </div>
 

@@ -180,7 +180,7 @@ export const InfoModal: React.FC<InfoModalProps> = ({ open, currentBet, onClose 
           {/* Responsible free-to-play note */}
           <p className="mt-4 pt-3 border-t border-amber-200/15 text-[11px] sm:text-xs text-amber-100/65 leading-relaxed">
             <strong className="text-amber-300">De BunBank:</strong> Gewone winst (zonder Kop of Munt) wordt automatisch bijgeschreven in De BunBank. Gebruik <strong>Opnemen</strong> (10 Bc per klik of vasthouden voor sneller opnemen) om Buncoins terug te zetten naar je speel-Saldo.{' '}
-            <strong className="text-amber-300">Kop of Munt bonus:</strong> Na een winnende draai lichten de knoppen Kop (hond) en Munt (1) willekeurig (50% kans) om en om groen op. Raad je goed, dan wordt je winst verdubbeld en kun je blijven doorgokken. Klik op <strong>Neem winst</strong> om het totale bedrag naar De BunBank over te boeken. Dit spel gebruikt uitsluitend virtuele Buncoin die lokaal in je browser worden bewaard. Er kan geen echt geld worden ingezet of gewonnen.
+            <strong className="text-amber-300">Kop of Munt & Neem winst:</strong> Na een winnende draai lichten Kop en Munt willekeurig (50% kans) om en om groen op. Raad je goed, dan verdubbelt je winst en kun je doorgokken; klik op <strong>Neem winst</strong> om naar De BunBank te boeken. Heb je buiten Kop of Munt meer dan <strong>100 Bc</strong> op je speel-Saldo, dan laat <strong>Neem winst</strong> het ijzeren muntluik zakken om je munten uit te betalen. Dit spel gebruikt uitsluitend virtuele Buncoin die lokaal in je browser worden bewaard. Er kan geen echt geld worden ingezet of gewonnen.
           </p>
         </div>
 

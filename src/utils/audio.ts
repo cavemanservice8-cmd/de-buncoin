@@ -241,6 +241,32 @@ class CasinoAudioEngine {
     this.playTone(baseFreq, 0.036, 'triangle', 0.065, 0, baseFreq * 1.28);
     this.playTone(baseFreq * 2, 0.024, 'sine', 0.02, 0);
   }
+
+  /**
+   * Heavy metallic shutter slide & latch sound for the cashout iron hatch.
+   */
+  public playHatchSlide(direction: 'down' | 'up') {
+    if (direction === 'down') {
+      this.playTone(135, 0.24, 'sawtooth', 0.14, 0, 58);
+      this.playTone(210, 0.18, 'triangle', 0.18, 0.04, 88);
+      // Heavy steel latch clunk when shutter locks at bottom
+      this.playTone(165, 0.1, 'triangle', 0.34, 0.28, 52);
+      this.playTone(540, 0.045, 'square', 0.12, 0.28, 220);
+    } else {
+      this.playTone(95, 0.22, 'triangle', 0.22, 0, 180);
+      this.playTone(180, 0.16, 'sawtooth', 0.1, 0.05, 290);
+      this.playTone(480, 0.05, 'triangle', 0.14, 0.26, 320);
+    }
+  }
+
+  /**
+   * Crisp metallic Buncoin clink as coins burst from the payout slot.
+   */
+  public playCoinSpit(index = 0) {
+    const pitch = 1750 + (index % 5) * 190 + Math.random() * 260;
+    this.playTone(pitch, 0.075, 'sine', 0.12, 0, pitch * 1.08);
+    this.playTone(pitch * 1.5, 0.045, 'triangle', 0.055, 0.008);
+  }
 }
 
 export const casinoAudio = new CasinoAudioEngine();

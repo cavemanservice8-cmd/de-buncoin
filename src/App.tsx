@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Info, Volume1, Volume2, VolumeX } from 'lucide-react';
 import { CelebrationCanvas } from './components/CelebrationCanvas';
+import { type HatchStage } from './components/CoinHatchOverlay';
 import { type CoinFlipPhase, type CoinSide, ControlDeck } from './components/ControlDeck';
 import { InfoModal } from './components/InfoModal';
 import { MarqueeHeader } from './components/MarqueeHeader';
@@ -105,6 +106,8 @@ export default function App() {
   const [lastCoinOutcome, setLastCoinOutcome] = useState<CoinSide | null>(null);
   const [bonusPending, setBonusPending] = useState(false);
   const [isCountingToBank, setIsCountingToBank] = useState(false);
+  const [hatchStage, setHatchStage] = useState<HatchStage>('closed');
+  const [hatchTotalCashout, setHatchTotalCashout] = useState(0);
 
   const currentGridRef = useRef<SymbolId[][]>(cloneInitialGrid());
   const pendingTargetRef = useRef<SymbolId[][] | null>(null);
@@ -115,6 +118,8 @@ export default function App() {
   const coinTimersRef = useRef<number[]>([]);
   const coinBlinkIntervalRef = useRef<number | null>(null);
   const countUpIntervalRef = useRef<number | null>(null);
+  const hatchTimersRef = useRef<number[]>([]);
+  const hatchRollIntervalRef = useRef<number | null>(null);
   const tickIntervalRef = useRef<number | null>(null);
   const stopSpeechRef = useRef<(() => void) | null>(null);
   const spinSettledRef = useRef<boolean[]>([true, true, true, true, true]);
@@ -124,11 +129,14 @@ export default function App() {
   const autoSpinRef = useRef<boolean>(isAutoSpin);
   const isSpinningRef = useRef<boolean>(isSpinning);
   const isCountingRef = useRef<boolean>(false);
+  const isHatchActiveRef = useRef<boolean>(false);
   const bonusActiveRef = useRef<boolean>(false);
   const gambleAmountRef = useRef<number>(0);
   const coinPhaseRef = useRef<CoinFlipPhase>('idle');
   const mutedRef = useRef<boolean>(muted);
   const volumeRef = useRef<number>(volume);
+
+  const isHatchActive = hatchStage !== 'closed';
 
   const bet = BET_STEPS[betIndex];
 
@@ -247,12 +255,24 @@ export default function App() {
     setIsCountingToBank(false);
   }, []);
 
+  const clearHatchTimers = useCallback(() => {
+    hatchTimersRef.current.forEach((t) => window.clearTimeout(t));
+    hatchTimersRef.current = [];
+    if (hatchRollIntervalRef.current !== null) {
+      window.clearInterval(hatchRollIntervalRef.current);
+      hatchRollIntervalRef.current = null;
+    }
+    isHatchActiveRef.current = false;
+    setHatchStage('closed');
+  }, []);
+
   // Cleanup on unmount
   useEffect(() => {
     return () => {
       clearSpinTimers();
       clearCoinTimers();
       clearCountUpTimer();
+      clearHatchTimers();
       if (stopSpeechRef.current) {
         stopSpeechRef.current();
         stopSpeechRef.current = null;
@@ -260,7 +280,7 @@ export default function App() {
       if (autoTimeoutRef.current !== null) window.clearTimeout(autoTimeoutRef.current);
       if (celebrateTimeoutRef.current !== null) window.clearTimeout(celebrateTimeoutRef.current);
     };
-  }, [clearCoinTimers, clearCountUpTimer, clearSpinTimers]);
+  }, [clearCoinTimers, clearCountUpTimer, clearHatchTimers, clearSpinTimers]);
 
   const startBankCountUp = useCallback(
     (amount: number, includeGamble: boolean) => {
@@ -433,7 +453,7 @@ export default function App() {
   );
 
   const handleWithdrawStep = useCallback((): boolean => {
-    if (isSpinningRef.current || isCountingRef.current) return false;
+    if (isSpinningRef.current || isCountingRef.current || isHatchActiveRef.current) return false;
     const availableBank = Math.round(bankBalanceRef.current);
     if (availableBank <= 0) return false;
 
@@ -450,50 +470,147 @@ export default function App() {
     return nextBank > 0;
   }, []);
 
+  const triggerBalanceCashoutHatch = useCallback(
+    (cashoutAmount: number) => {
+      const safeTotal = Math.round(cashoutAmount);
+      if (safeTotal <= 100) return;
+
+      clearHatchTimers();
+      if (autoTimeoutRef.current !== null) {
+        window.clearTimeout(autoTimeoutRef.current);
+        autoTimeoutRef.current = null;
+      }
+      if (celebrateTimeoutRef.current !== null) {
+        window.clearTimeout(celebrateTimeoutRef.current);
+        celebrateTimeoutRef.current = null;
+      }
+      if (stopSpeechRef.current) {
+        stopSpeechRef.current();
+        stopSpeechRef.current = null;
+      }
+
+      setIsAutoSpin(false);
+      setIsDogSpeaking(false);
+      setShowSpecialWinBanner(false);
+      setLastWinBanner(null);
+      setWinningLines([]);
+
+      isHatchActiveRef.current = true;
+      setHatchTotalCashout(safeTotal);
+      setHatchStage('lowering');
+      casinoAudio.playHatchSlide('down');
+
+      // Once iron shutter lands at bottom (~350ms), spew Buncoins from the wide slot while Saldo ticks down
+      const startSpewTimer = window.setTimeout(() => {
+        setHatchStage('spewing');
+        setIsCelebrating(true);
+        setIsBigWin(true);
+
+        const stepSize = Math.max(1, Math.ceil(safeTotal / 55));
+        let remaining = safeTotal;
+        let soundTick = 0;
+
+        hatchRollIntervalRef.current = window.setInterval(() => {
+          const delta = Math.min(stepSize, remaining);
+          remaining -= delta;
+
+          const nextBal = Math.max(0, Math.round(balanceRef.current) - delta);
+          balanceRef.current = nextBal;
+          setBalance(nextBal);
+
+          if (soundTick % 2 === 0) {
+            casinoAudio.playCoinSpit(soundTick / 2);
+          }
+          soundTick += 1;
+
+          if (remaining <= 0) {
+            if (hatchRollIntervalRef.current !== null) {
+              window.clearInterval(hatchRollIntervalRef.current);
+              hatchRollIntervalRef.current = null;
+            }
+            balanceRef.current = 0;
+            setBalance(0);
+          }
+        }, 42);
+      }, 350);
+
+      // Pause spawning after ~2.45s and let remaining coins clear before raising hatch
+      const stopSpewTimer = window.setTimeout(() => {
+        if (hatchRollIntervalRef.current !== null) {
+          window.clearInterval(hatchRollIntervalRef.current);
+          hatchRollIntervalRef.current = null;
+        }
+        balanceRef.current = 0;
+        setBalance(0);
+        setHatchStage('raising');
+        setIsCelebrating(false);
+        setIsBigWin(false);
+        casinoAudio.playHatchSlide('up');
+      }, 2850);
+
+      const closeTimer = window.setTimeout(() => {
+        isHatchActiveRef.current = false;
+        setHatchStage('closed');
+      }, 3250);
+
+      hatchTimersRef.current.push(startSpewTimer, stopSpewTimer, closeTimer);
+    },
+    [clearHatchTimers],
+  );
+
   const handleTakeWin = useCallback(() => {
-    if (isSpinningRef.current || isCountingRef.current) return;
+    if (isSpinningRef.current || isCountingRef.current || isHatchActiveRef.current) return;
     const phase = coinPhaseRef.current;
     if (phase === 'flipping' || phase === 'lost') return;
 
-    const amount = gambleAmountRef.current;
-    if (amount <= 0) return;
+    // Function 1: During active Kop of Munt bonus, cash accumulated win out to De BunBank
+    if (phase === 'choosing' || phase === 'won') {
+      const amount = gambleAmountRef.current;
+      if (amount <= 0) return;
 
-    clearCoinTimers();
-    casinoAudio.playCollect();
+      clearCoinTimers();
+      casinoAudio.playCollect();
 
-    const safeAmount = Math.round(amount);
+      const safeAmount = Math.round(amount);
 
-    // Ensure both WINST and GOKKEN start at the exact accumulated amount before rolling down to 0 Bc
-    lastWinRef.current = safeAmount;
-    setLastWin(safeAmount);
-    gambleAmountRef.current = safeAmount;
-    setGambleAmount(safeAmount);
+      // Ensure both WINST and GOKKEN start at the exact accumulated amount before rolling down to 0 Bc
+      lastWinRef.current = safeAmount;
+      setLastWin(safeAmount);
+      gambleAmountRef.current = safeAmount;
+      setGambleAmount(safeAmount);
 
-    bonusActiveRef.current = false;
-    coinPhaseRef.current = 'idle';
-    setCoinFlipPhase('idle');
-    setLastCoinOutcome(null);
-    setBonusPending(false);
+      bonusActiveRef.current = false;
+      coinPhaseRef.current = 'idle';
+      setCoinFlipPhase('idle');
+      setLastCoinOutcome(null);
+      setBonusPending(false);
 
-    const big = safeAmount >= activeBetRef.current * 10 || safeAmount >= 20;
-    setIsBigWin(big);
-    setIsCelebrating(true);
-    setLastWinBanner({ amount: safeAmount, label: 'NAAR DE BUNBANK!' });
+      const big = safeAmount >= activeBetRef.current * 10 || safeAmount >= 20;
+      setIsBigWin(big);
+      setIsCelebrating(true);
+      setLastWinBanner({ amount: safeAmount, label: 'NAAR DE BUNBANK!' });
 
-    if (safeAmount >= 20) {
-      triggerSpecialWinCelebration(safeAmount);
+      if (safeAmount >= 20) {
+        triggerSpecialWinCelebration(safeAmount);
+      }
+
+      startBankCountUp(safeAmount, true);
+
+      if (celebrateTimeoutRef.current !== null) {
+        window.clearTimeout(celebrateTimeoutRef.current);
+      }
+      celebrateTimeoutRef.current = window.setTimeout(() => {
+        setIsCelebrating(false);
+        setLastWinBanner(null);
+      }, big ? 3200 : 1900);
+      return;
     }
 
-    startBankCountUp(safeAmount, true);
-
-    if (celebrateTimeoutRef.current !== null) {
-      window.clearTimeout(celebrateTimeoutRef.current);
+    // Function 2: Outside Kop of Munt, when play Saldo > 100 Bc, open the iron hatch & spew Buncoins
+    if (!bonusActiveRef.current && balanceRef.current > 100) {
+      triggerBalanceCashoutHatch(balanceRef.current);
     }
-    celebrateTimeoutRef.current = window.setTimeout(() => {
-      setIsCelebrating(false);
-      setLastWinBanner(null);
-    }, big ? 3200 : 1900);
-  }, [clearCoinTimers, startBankCountUp, triggerSpecialWinCelebration]);
+  }, [clearCoinTimers, startBankCountUp, triggerBalanceCashoutHatch, triggerSpecialWinCelebration]);
 
   const handlePickCoin = useCallback(
     (guess: CoinSide) => {
@@ -586,7 +703,15 @@ export default function App() {
 
   const startSpin = useCallback(
     (viaLever = false) => {
-      if (isSpinningRef.current || infoOpen || bonusActiveRef.current || isCountingRef.current) return;
+      if (
+        isSpinningRef.current ||
+        infoOpen ||
+        bonusActiveRef.current ||
+        isCountingRef.current ||
+        isHatchActiveRef.current
+      ) {
+        return;
+      }
 
       const wager = BET_STEPS[betIndex];
       if (balanceRef.current < wager) {
@@ -730,7 +855,7 @@ export default function App() {
     finishSpin(targetGrid, wager);
   }, [clearSpinTimers, finishSpin]);
 
-  // Automatic spin loop scheduler (paused while bonus, count-up, or info modal is active)
+  // Automatic spin loop scheduler (paused while bonus, count-up, hatch, or info modal is active)
   useEffect(() => {
     if (
       !isAutoSpin ||
@@ -738,6 +863,7 @@ export default function App() {
       infoOpen ||
       bonusPending ||
       isCountingToBank ||
+      isHatchActive ||
       coinFlipPhase !== 'idle'
     ) {
       return;
@@ -759,7 +885,7 @@ export default function App() {
         autoTimeoutRef.current = null;
       }
     };
-  }, [balance, bet, bonusPending, coinFlipPhase, infoOpen, isAutoSpin, isBigWin, isCelebrating, isCountingToBank, isSpinning, startSpin]);
+  }, [balance, bet, bonusPending, coinFlipPhase, infoOpen, isAutoSpin, isBigWin, isCelebrating, isCountingToBank, isHatchActive, isSpinning, startSpin]);
 
   // Spacebar shortcut to spin or slam-stop
   useEffect(() => {
@@ -768,7 +894,7 @@ export default function App() {
         if (e.key === 'Escape') setInfoOpen(false);
         return;
       }
-      if (bonusPending || isCountingToBank || coinFlipPhase !== 'idle') return;
+      if (bonusPending || isCountingToBank || isHatchActive || coinFlipPhase !== 'idle') return;
       if (e.code === 'Space') {
         e.preventDefault();
         if (isSpinningRef.current) {
@@ -780,7 +906,7 @@ export default function App() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [bonusPending, coinFlipPhase, handleStop, infoOpen, isCountingToBank, startSpin]);
+  }, [bonusPending, coinFlipPhase, handleStop, infoOpen, isCountingToBank, isHatchActive, startSpin]);
 
   const handleDecreaseBet = () => {
     casinoAudio.playButtonClick();
@@ -904,6 +1030,7 @@ export default function App() {
           canWithdraw={bankBalance > 0}
           isSpinning={isSpinning}
           isCountingToBank={isCountingToBank}
+          isHatchActive={isHatchActive}
           isCelebrating={isCelebrating}
           showSpecialWin={showSpecialWinBanner}
           isDogSpeaking={isDogSpeaking}
@@ -918,6 +1045,9 @@ export default function App() {
               isCelebrating={isCelebrating}
               isSpinning={isSpinning}
               lastWinBanner={lastWinBanner}
+              hatchStage={hatchStage}
+              hatchTotalCashout={hatchTotalCashout}
+              hatchRemainingBalance={balance}
             />
             <ControlDeck
               balance={balance}
@@ -929,9 +1059,10 @@ export default function App() {
               isSpinning={isSpinning}
               isBonusPending={bonusPending}
               isCountingToBank={isCountingToBank}
+              isHatchActive={isHatchActive}
               isAutoSpin={isAutoSpin}
-              canDecreaseBet={betIndex > 0 && !bonusPending && !isCountingToBank}
-              canIncreaseBet={betIndex < BET_STEPS.length - 1 && !bonusPending && !isCountingToBank}
+              canDecreaseBet={betIndex > 0 && !bonusPending && !isCountingToBank && !isHatchActive}
+              canIncreaseBet={betIndex < BET_STEPS.length - 1 && !bonusPending && !isCountingToBank && !isHatchActive}
               onSpin={() => startSpin(false)}
               onStop={handleStop}
               onDecreaseBet={handleDecreaseBet}
@@ -946,7 +1077,7 @@ export default function App() {
 
           <PullLever
             pulled={leverPulled}
-            disabled={isSpinning || bonusPending || isCountingToBank}
+            disabled={isSpinning || bonusPending || isCountingToBank || isHatchActive}
             onPull={() => startSpin(true)}
           />
         </div>

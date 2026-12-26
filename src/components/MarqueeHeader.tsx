@@ -6,6 +6,7 @@ interface MarqueeHeaderProps {
   canWithdraw: boolean;
   isSpinning: boolean;
   isCountingToBank: boolean;
+  isHatchActive: boolean;
   isCelebrating: boolean;
   showSpecialWin: boolean;
   isDogSpeaking: boolean;
@@ -47,6 +48,7 @@ export const MarqueeHeader: React.FC<MarqueeHeaderProps> = ({
   canWithdraw,
   isSpinning,
   isCountingToBank,
+  isHatchActive,
   isCelebrating,
   showSpecialWin,
   isDogSpeaking,
@@ -72,10 +74,10 @@ export const MarqueeHeader: React.FC<MarqueeHeaderProps> = ({
   }, []);
 
   useEffect(() => {
-    if (isSpinning || isCountingToBank) {
+    if (isSpinning || isCountingToBank || isHatchActive) {
       stopHold();
     }
-  }, [isCountingToBank, isSpinning, stopHold]);
+  }, [isCountingToBank, isHatchActive, isSpinning, stopHold]);
 
   useEffect(() => {
     return () => stopHold();
@@ -110,7 +112,7 @@ export const MarqueeHeader: React.FC<MarqueeHeaderProps> = ({
     scheduleNext(300);
   }, [stopHold]);
 
-  const withdrawDisabled = !canWithdraw || isSpinning || isCountingToBank;
+  const withdrawDisabled = !canWithdraw || isSpinning || isCountingToBank || isHatchActive;
 
   return (
     <header

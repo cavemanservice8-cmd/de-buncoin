@@ -16,6 +16,7 @@ interface ControlDeckProps {
   isSpinning: boolean;
   isBonusPending: boolean;
   isCountingToBank: boolean;
+  isHatchActive: boolean;
   isAutoSpin: boolean;
   canDecreaseBet: boolean;
   canIncreaseBet: boolean;
@@ -43,6 +44,7 @@ export const ControlDeck: React.FC<ControlDeckProps> = ({
   isSpinning,
   isBonusPending,
   isCountingToBank,
+  isHatchActive,
   isAutoSpin,
   canDecreaseBet,
   canIncreaseBet,
@@ -56,7 +58,7 @@ export const ControlDeck: React.FC<ControlDeckProps> = ({
   onPickCoin,
   onTakeWin,
 }) => {
-  const showTopUp = balance < LOW_BALANCE_THRESHOLD || balance < bet;
+  const showTopUp = !isHatchActive && (balance < LOW_BALANCE_THRESHOLD || balance < bet);
   const isGambleActive =
     coinFlipPhase === 'choosing' ||
     coinFlipPhase === 'flipping' ||
@@ -64,9 +66,14 @@ export const ControlDeck: React.FC<ControlDeckProps> = ({
     coinFlipPhase === 'lost';
   const isWaitingForChoice = coinFlipPhase === 'choosing' || coinFlipPhase === 'won';
   const isCoinFlipping = coinFlipPhase === 'flipping';
-  const canPickCoin = isWaitingForChoice && !isSpinning && !isCountingToBank;
-  const canTakeWin = !isSpinning && !isCountingToBank && isWaitingForChoice && gambleAmount > 0;
-  const controlsLocked = isSpinning || isBonusPending || isGambleActive || isCountingToBank;
+  const canPickCoin = isWaitingForChoice && !isSpinning && !isCountingToBank && !isHatchActive;
+  const canCashOutBalance =
+    !isSpinning && !isCountingToBank && !isHatchActive && !isGambleActive && balance > 100;
+  const canTakeWin =
+    (!isSpinning && !isCountingToBank && !isHatchActive && isWaitingForChoice && gambleAmount > 0) ||
+    canCashOutBalance;
+  const controlsLocked =
+    isSpinning || isBonusPending || isGambleActive || isCountingToBank || isHatchActive;
 
   const getCoinRingClass = (side: CoinSide) => {
     if (coinFlipPhase === 'idle') {
