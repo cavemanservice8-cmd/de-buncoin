@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Info, Volume2, VolumeX } from 'lucide-react';
+import { Info, Volume1, Volume2, VolumeX } from 'lucide-react';
 import { CelebrationCanvas } from './components/CelebrationCanvas';
-import { CoinFlipBonus, type CoinFlipPhase } from './components/CoinFlipBonus';
-import { type CoinSide, ControlDeck } from './components/ControlDeck';
+import { type CoinFlipPhase, type CoinSide, ControlDeck } from './components/ControlDeck';
 import { InfoModal } from './components/InfoModal';
 import { MarqueeHeader } from './components/MarqueeHeader';
 import { PullLever } from './components/PullLever';
@@ -12,7 +11,6 @@ import {
   BET_STEPS,
   DEFAULT_BET,
   INITIAL_BALANCE,
-  INITIAL_JACKPOT,
   TOPUP_AMOUNT,
   type SymbolId,
   type WinningLine,
@@ -32,7 +30,9 @@ import {
 
 const STORAGE_BALANCE_KEY = 'gouden_jackpot_saldo_pt_v2';
 const STORAGE_MUTED_KEY = 'gouden_jackpot_muted_v1';
-const STORAGE_JACKPOT_KEY = 'gouden_jackpot_pot_pt_v3';
+const STORAGE_VOLUME_KEY = 'gouden_jackpot_volume_v1';
+const STORAGE_BANK_KEY = 'gouden_jackpot_bunbank_v1';
+const BANK_STEP_AMOUNT = 10;
 
 function loadNumber(key: string, fallback: number, min = 0): number {
   try {
@@ -72,15 +72,16 @@ export default function App() {
     const idx = BET_STEPS.indexOf(DEFAULT_BET);
     return idx >= 0 ? idx : 1;
   });
-  const [jackpot, setJackpot] = useState<number>(() =>
-    Math.max(
-      INITIAL_JACKPOT,
-      Math.round(loadNumber(STORAGE_JACKPOT_KEY, INITIAL_JACKPOT, INITIAL_JACKPOT)),
-    ),
+  const [bankBalance, setBankBalance] = useState<number>(() =>
+    Math.round(loadNumber(STORAGE_BANK_KEY, 0, 0)),
   );
   const [muted, setMuted] = useState<boolean>(() =>
     loadBoolean(STORAGE_MUTED_KEY, false),
   );
+  const [volume, setVolume] = useState<number>(() => {
+    const loaded = loadNumber(STORAGE_VOLUME_KEY, 0.8, 0);
+    return Math.min(1, Math.max(0, loaded));
+  });
 
   const [reels, setReels] = useState<ReelColumnState[]>(() =>
     buildIdleReels(cloneInitialGrid()),
@@ -101,12 +102,9 @@ export default function App() {
   const [infoOpen, setInfoOpen] = useState(false);
   const [gambleAmount, setGambleAmount] = useState(0);
   const [coinFlipPhase, setCoinFlipPhase] = useState<CoinFlipPhase>('idle');
-  const [coinVisibleSide, setCoinVisibleSide] = useState<CoinSide>('kop');
-  const [coinFlipAnimClass, setCoinFlipAnimClass] = useState('');
-  const [coinFlipKey, setCoinFlipKey] = useState(0);
-  const [selectedCoinSide, setSelectedCoinSide] = useState<CoinSide | null>(null);
   const [lastCoinOutcome, setLastCoinOutcome] = useState<CoinSide | null>(null);
   const [bonusPending, setBonusPending] = useState(false);
+  const [isCountingToBank, setIsCountingToBank] = useState(false);
 
   const currentGridRef = useRef<SymbolId[][]>(cloneInitialGrid());
   const pendingTargetRef = useRef<SymbolId[][] | null>(null);
@@ -114,21 +112,38 @@ export default function App() {
   const spinTimeoutsRef = useRef<number[]>([]);
   const autoTimeoutRef = useRef<number | null>(null);
   const celebrateTimeoutRef = useRef<number | null>(null);
-  const bonusOpenTimeoutRef = useRef<number | null>(null);
   const coinTimersRef = useRef<number[]>([]);
+  const coinBlinkIntervalRef = useRef<number | null>(null);
+  const countUpIntervalRef = useRef<number | null>(null);
   const tickIntervalRef = useRef<number | null>(null);
   const stopSpeechRef = useRef<(() => void) | null>(null);
   const spinSettledRef = useRef<boolean[]>([true, true, true, true, true]);
   const balanceRef = useRef<number>(balance);
+  const bankBalanceRef = useRef<number>(bankBalance);
+  const lastWinRef = useRef<number>(0);
   const autoSpinRef = useRef<boolean>(isAutoSpin);
   const isSpinningRef = useRef<boolean>(isSpinning);
+  const isCountingRef = useRef<boolean>(false);
   const bonusActiveRef = useRef<boolean>(false);
   const gambleAmountRef = useRef<number>(0);
   const coinPhaseRef = useRef<CoinFlipPhase>('idle');
-  const coinVisibleRef = useRef<CoinSide>('kop');
   const mutedRef = useRef<boolean>(muted);
+  const volumeRef = useRef<number>(volume);
 
   const bet = BET_STEPS[betIndex];
+
+  useEffect(() => {
+    lastWinRef.current = lastWin;
+  }, [lastWin]);
+
+  useEffect(() => {
+    bankBalanceRef.current = bankBalance;
+    try {
+      window.localStorage.setItem(STORAGE_BANK_KEY, String(Math.round(bankBalance)));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [bankBalance]);
 
   useEffect(() => {
     gambleAmountRef.current = gambleAmount;
@@ -137,10 +152,6 @@ export default function App() {
   useEffect(() => {
     coinPhaseRef.current = coinFlipPhase;
   }, [coinFlipPhase]);
-
-  useEffect(() => {
-    coinVisibleRef.current = coinVisibleSide;
-  }, [coinVisibleSide]);
 
   useEffect(() => {
     balanceRef.current = balance;
@@ -163,6 +174,30 @@ export default function App() {
     preloadSpeechVoices();
   }, []);
 
+  // Alternating classic two-tone pling-plong sound synced to the 150ms Kop/Munt blink
+  useEffect(() => {
+    if (muted || (coinFlipPhase !== 'choosing' && coinFlipPhase !== 'won')) {
+      return;
+    }
+
+    let isHigh = true;
+    const startDelay = window.setTimeout(() => {
+      const interval = window.setInterval(() => {
+        casinoAudio.playGambleBlinkTick(isHigh);
+        isHigh = !isHigh;
+      }, 150);
+      coinBlinkIntervalRef.current = interval;
+    }, coinFlipPhase === 'choosing' ? 540 : 280);
+
+    return () => {
+      window.clearTimeout(startDelay);
+      if (coinBlinkIntervalRef.current !== null) {
+        window.clearInterval(coinBlinkIntervalRef.current);
+        coinBlinkIntervalRef.current = null;
+      }
+    };
+  }, [coinFlipPhase, muted]);
+
   useEffect(() => {
     mutedRef.current = muted;
     casinoAudio.setMuted(muted);
@@ -176,14 +211,18 @@ export default function App() {
     }
   }, [muted]);
 
-  // Persist whole-point jackpot counter whenever it changes on spins
   useEffect(() => {
-    try {
-      window.localStorage.setItem(STORAGE_JACKPOT_KEY, String(Math.round(jackpot)));
-    } catch {
-      // Ignore storage quota errors
+    volumeRef.current = volume;
+    casinoAudio.setVolume(volume);
+    if (volume <= 0) {
+      cancelDogSpeech();
     }
-  }, [jackpot]);
+    try {
+      window.localStorage.setItem(STORAGE_VOLUME_KEY, String(volume));
+    } catch {
+      // Ignore
+    }
+  }, [volume]);
 
   const clearSpinTimers = useCallback(() => {
     spinTimeoutsRef.current.forEach((t) => window.clearTimeout(t));
@@ -199,20 +238,87 @@ export default function App() {
     coinTimersRef.current = [];
   }, []);
 
+  const clearCountUpTimer = useCallback(() => {
+    if (countUpIntervalRef.current !== null) {
+      window.clearInterval(countUpIntervalRef.current);
+      countUpIntervalRef.current = null;
+    }
+    isCountingRef.current = false;
+    setIsCountingToBank(false);
+  }, []);
+
   // Cleanup on unmount
   useEffect(() => {
     return () => {
       clearSpinTimers();
       clearCoinTimers();
+      clearCountUpTimer();
       if (stopSpeechRef.current) {
         stopSpeechRef.current();
         stopSpeechRef.current = null;
       }
       if (autoTimeoutRef.current !== null) window.clearTimeout(autoTimeoutRef.current);
       if (celebrateTimeoutRef.current !== null) window.clearTimeout(celebrateTimeoutRef.current);
-      if (bonusOpenTimeoutRef.current !== null) window.clearTimeout(bonusOpenTimeoutRef.current);
     };
-  }, [clearCoinTimers, clearSpinTimers]);
+  }, [clearCoinTimers, clearCountUpTimer, clearSpinTimers]);
+
+  const startBankCountUp = useCallback(
+    (amount: number, includeGamble: boolean) => {
+      const safeTotal = Math.round(amount);
+      if (safeTotal <= 0) return;
+
+      if (countUpIntervalRef.current !== null) {
+        window.clearInterval(countUpIntervalRef.current);
+        countUpIntervalRef.current = null;
+      }
+
+      isCountingRef.current = true;
+      setIsCountingToBank(true);
+
+      // Step 1 Bc per 40ms for wins <= 50 Bc; scale to 2 or 5 Bc per 40ms above 50 Bc so large wins feel brisk
+      const stepSize = safeTotal > 150 ? 5 : safeTotal > 50 ? 2 : 1;
+      let remaining = safeTotal;
+      let tickIdx = 0;
+
+      countUpIntervalRef.current = window.setInterval(() => {
+        const delta = Math.min(stepSize, remaining);
+        remaining -= delta;
+
+        const nextWin = Math.max(0, Math.round(lastWinRef.current) - delta);
+        lastWinRef.current = nextWin;
+        setLastWin(nextWin);
+
+        if (includeGamble) {
+          const nextGamble = Math.max(0, Math.round(gambleAmountRef.current) - delta);
+          gambleAmountRef.current = nextGamble;
+          setGambleAmount(nextGamble);
+        }
+
+        const nextBank = Math.round(bankBalanceRef.current) + delta;
+        bankBalanceRef.current = nextBank;
+        setBankBalance(nextBank);
+
+        casinoAudio.playCountUpTick(tickIdx);
+        tickIdx += 1;
+
+        if (remaining <= 0) {
+          if (countUpIntervalRef.current !== null) {
+            window.clearInterval(countUpIntervalRef.current);
+            countUpIntervalRef.current = null;
+          }
+          lastWinRef.current = 0;
+          setLastWin(0);
+          if (includeGamble) {
+            gambleAmountRef.current = 0;
+            setGambleAmount(0);
+          }
+          isCountingRef.current = false;
+          setIsCountingToBank(false);
+        }
+      }, 40);
+    },
+    [],
+  );
 
   const triggerSpecialWinCelebration = useCallback((amount: number) => {
     if (amount < 20) return;
@@ -221,10 +327,14 @@ export default function App() {
     }
     setShowSpecialWinBanner(true);
     setIsDogSpeaking(true);
-    stopSpeechRef.current = speakDogWinPhrase(mutedRef.current, () => {
-      setIsDogSpeaking(false);
-      stopSpeechRef.current = null;
-    });
+    stopSpeechRef.current = speakDogWinPhrase(
+      mutedRef.current,
+      () => {
+        setIsDogSpeaking(false);
+        stopSpeechRef.current = null;
+      },
+      volumeRef.current,
+    );
   }, []);
 
   const finishSpin = useCallback(
@@ -244,46 +354,36 @@ export default function App() {
       if (totalWin > 0) {
         setWinningLines(lines);
         setLastWin(totalWin);
+        lastWinRef.current = totalWin;
         const big = isJackpotHit || totalWin >= wager * 10;
         const triggersCoinBonus = Math.random() < 0.5;
 
         if (triggersCoinBonus) {
-          // Hold payout in Gokken until player picks Kop/Munt or Neem winst
+          // Activate alternating Kop/Munt buttons immediately while keeping reels 100% visible
           bonusActiveRef.current = true;
           setBonusPending(true);
           setGambleAmount(totalWin);
           gambleAmountRef.current = totalWin;
+          setLastCoinOutcome(null);
+          setCoinFlipPhase('choosing');
+          coinPhaseRef.current = 'choosing';
           setIsBigWin(big);
           setIsCelebrating(true);
           setShowSpecialWinBanner(false);
-          setLastWinBanner({ amount: totalWin, label: 'KOP OF MUNT!' });
+          setLastWinBanner(null);
           if (big) {
             casinoAudio.playBigWin();
           } else {
             casinoAudio.playSmallWin();
           }
+          casinoAudio.playGambleActivate();
 
           if (celebrateTimeoutRef.current !== null) {
             window.clearTimeout(celebrateTimeoutRef.current);
             celebrateTimeoutRef.current = null;
           }
-          if (bonusOpenTimeoutRef.current !== null) {
-            window.clearTimeout(bonusOpenTimeoutRef.current);
-          }
-          bonusOpenTimeoutRef.current = window.setTimeout(() => {
-            bonusOpenTimeoutRef.current = null;
-            setCoinVisibleSide('kop');
-            coinVisibleRef.current = 'kop';
-            setCoinFlipAnimClass('');
-            setSelectedCoinSide(null);
-            setLastCoinOutcome(null);
-            setCoinFlipKey((k) => k + 1);
-            setCoinFlipPhase('choosing');
-            coinPhaseRef.current = 'choosing';
-          }, 680);
         } else {
-          // Normal immediate payout
-          setBalance((prev) => Math.round(prev) + totalWin);
+          // Normal win: visibly roll WINST down to 0 Bc while rolling DE BUNBANK up
           setGambleAmount(0);
           gambleAmountRef.current = 0;
           const triggersSpecialWin = totalWin >= 20;
@@ -310,6 +410,8 @@ export default function App() {
             triggerSpecialWinCelebration(totalWin);
           }
 
+          startBankCountUp(totalWin, false);
+
           if (celebrateTimeoutRef.current !== null) {
             window.clearTimeout(celebrateTimeoutRef.current);
           }
@@ -321,47 +423,68 @@ export default function App() {
       } else {
         setWinningLines([]);
         setLastWin(0);
+        lastWinRef.current = 0;
         setIsCelebrating(false);
         setLastWinBanner(null);
         setShowSpecialWinBanner(false);
       }
     },
-    [clearSpinTimers, triggerSpecialWinCelebration],
+    [clearSpinTimers, startBankCountUp, triggerSpecialWinCelebration],
   );
 
-  const handleTakeWin = useCallback(() => {
-    const phase = coinPhaseRef.current;
-    const amount = gambleAmountRef.current;
-    if (amount <= 0 || phase === 'flipping' || phase === 'lost') return;
+  const handleWithdrawStep = useCallback((): boolean => {
+    if (isSpinningRef.current || isCountingRef.current) return false;
+    const availableBank = Math.round(bankBalanceRef.current);
+    if (availableBank <= 0) return false;
 
-    if (bonusOpenTimeoutRef.current !== null) {
-      window.clearTimeout(bonusOpenTimeoutRef.current);
-      bonusOpenTimeoutRef.current = null;
-    }
+    const amount = Math.min(BANK_STEP_AMOUNT, availableBank);
+    const nextBank = availableBank - amount;
+    const nextBalance = Math.round(balanceRef.current) + amount;
+
+    bankBalanceRef.current = nextBank;
+    setBankBalance(nextBank);
+    balanceRef.current = nextBalance;
+    setBalance(nextBalance);
+
+    casinoAudio.playBankTick('withdraw');
+    return nextBank > 0;
+  }, []);
+
+  const handleTakeWin = useCallback(() => {
+    if (isSpinningRef.current || isCountingRef.current) return;
+    const phase = coinPhaseRef.current;
+    if (phase === 'flipping' || phase === 'lost') return;
+
+    const amount = gambleAmountRef.current;
+    if (amount <= 0) return;
+
     clearCoinTimers();
     casinoAudio.playCollect();
+
+    const safeAmount = Math.round(amount);
+
+    // Ensure both WINST and GOKKEN start at the exact accumulated amount before rolling down to 0 Bc
+    lastWinRef.current = safeAmount;
+    setLastWin(safeAmount);
+    gambleAmountRef.current = safeAmount;
+    setGambleAmount(safeAmount);
 
     bonusActiveRef.current = false;
     coinPhaseRef.current = 'idle';
     setCoinFlipPhase('idle');
-    setCoinFlipAnimClass('');
-    setSelectedCoinSide(null);
+    setLastCoinOutcome(null);
     setBonusPending(false);
-    setGambleAmount(0);
-    gambleAmountRef.current = 0;
-
-    const safeAmount = Math.round(amount);
-    setBalance((prev) => Math.round(prev) + safeAmount);
-    setLastWin(safeAmount);
 
     const big = safeAmount >= activeBetRef.current * 10 || safeAmount >= 20;
     setIsBigWin(big);
     setIsCelebrating(true);
-    setLastWinBanner({ amount: safeAmount, label: 'WINST OPGEHAALD!' });
+    setLastWinBanner({ amount: safeAmount, label: 'NAAR DE BUNBANK!' });
 
     if (safeAmount >= 20) {
       triggerSpecialWinCelebration(safeAmount);
     }
+
+    startBankCountUp(safeAmount, true);
 
     if (celebrateTimeoutRef.current !== null) {
       window.clearTimeout(celebrateTimeoutRef.current);
@@ -370,7 +493,7 @@ export default function App() {
       setIsCelebrating(false);
       setLastWinBanner(null);
     }, big ? 3200 : 1900);
-  }, [clearCoinTimers, triggerSpecialWinCelebration]);
+  }, [clearCoinTimers, startBankCountUp, triggerSpecialWinCelebration]);
 
   const handlePickCoin = useCallback(
     (guess: CoinSide) => {
@@ -382,23 +505,11 @@ export default function App() {
       clearCoinTimers();
 
       const outcome: CoinSide = Math.random() < 0.5 ? 'kop' : 'munt';
-      const startSide = coinVisibleRef.current;
-      const animClass =
-        startSide === 'kop'
-          ? outcome === 'kop'
-            ? 'coin-anim-k-k'
-            : 'coin-anim-k-m'
-          : outcome === 'kop'
-            ? 'coin-anim-m-k'
-            : 'coin-anim-m-m';
-
-      setSelectedCoinSide(guess);
       setCoinFlipPhase('flipping');
       coinPhaseRef.current = 'flipping';
-      setCoinFlipAnimClass(animClass);
-      setCoinFlipKey((k) => k + 1);
 
-      const tickTimes = [80, 210, 360, 520, 700, 900, 1120];
+      // Fast alternating lamp ticks while chasing between Kop and Munt
+      const tickTimes = [70, 145, 225, 315, 415, 525, 650, 790];
       tickTimes.forEach((delay, idx) => {
         const tid = window.setTimeout(() => {
           casinoAudio.playCoinFlipTick(idx);
@@ -407,25 +518,45 @@ export default function App() {
       });
 
       const resolveTimer = window.setTimeout(() => {
-        setCoinVisibleSide(outcome);
-        coinVisibleRef.current = outcome;
         setLastCoinOutcome(outcome);
-        setCoinFlipAnimClass('');
 
         if (guess === outcome) {
           const doubled = Math.round(gambleAmountRef.current * 2);
-          setGambleAmount(doubled);
+
+          // Double both GOKKEN and WINST and keep Kop of Munt active so player can gamble again or click Neem winst
           gambleAmountRef.current = doubled;
+          setGambleAmount(doubled);
+          lastWinRef.current = doubled;
           setLastWin(doubled);
-          setCoinFlipPhase('won');
+          bonusActiveRef.current = true;
           coinPhaseRef.current = 'won';
+          setCoinFlipPhase('won');
+          setBonusPending(true);
+
+          const big = doubled >= activeBetRef.current * 10 || doubled >= 20;
+          setIsBigWin(big);
+          setIsCelebrating(true);
+          setLastWinBanner({
+            amount: doubled,
+            label: `${outcome === 'kop' ? 'KOP' : 'MUNT'}! VERDUBBELD!`,
+          });
           casinoAudio.playCoinWin();
+
+          if (celebrateTimeoutRef.current !== null) {
+            window.clearTimeout(celebrateTimeoutRef.current);
+          }
+          celebrateTimeoutRef.current = window.setTimeout(() => {
+            setIsCelebrating(false);
+            setLastWinBanner(null);
+          }, big ? 2400 : 1600);
         } else {
           setGambleAmount(0);
           gambleAmountRef.current = 0;
+          lastWinRef.current = 0;
           setLastWin(0);
           setCoinFlipPhase('lost');
           coinPhaseRef.current = 'lost';
+          setLastWinBanner(null);
           casinoAudio.playCoinLose();
 
           const closeTimer = window.setTimeout(() => {
@@ -436,7 +567,6 @@ export default function App() {
             bonusActiveRef.current = false;
             coinPhaseRef.current = 'idle';
             setCoinFlipPhase('idle');
-            setSelectedCoinSide(null);
             setLastCoinOutcome(null);
             setBonusPending(false);
             setWinningLines([]);
@@ -444,19 +574,19 @@ export default function App() {
             setIsBigWin(false);
             setLastWinBanner(null);
             setShowSpecialWinBanner(false);
-          }, 1650);
+          }, 1150);
           coinTimersRef.current.push(closeTimer);
         }
-      }, 1450);
+      }, 920);
 
       coinTimersRef.current.push(resolveTimer);
     },
-    [clearCoinTimers],
+    [clearCoinTimers, triggerSpecialWinCelebration],
   );
 
   const startSpin = useCallback(
     (viaLever = false) => {
-      if (isSpinningRef.current || infoOpen || bonusActiveRef.current) return;
+      if (isSpinningRef.current || infoOpen || bonusActiveRef.current || isCountingRef.current) return;
 
       const wager = BET_STEPS[betIndex];
       if (balanceRef.current < wager) {
@@ -482,9 +612,10 @@ export default function App() {
         casinoAudio.playButtonClick();
       }
 
-      setBalance((prev) => Math.max(0, Math.round(prev) - wager));
-      const counterIncrement = 2 + Math.floor(Math.random() * 4);
-      setJackpot((prev) => Math.round(prev) + counterIncrement);
+      const nextBalance = Math.max(0, Math.round(balanceRef.current) - wager);
+      balanceRef.current = nextBalance;
+      setBalance(nextBalance);
+      lastWinRef.current = 0;
       setLastWin(0);
       setWinningLines([]);
       if (stopSpeechRef.current) {
@@ -599,13 +730,14 @@ export default function App() {
     finishSpin(targetGrid, wager);
   }, [clearSpinTimers, finishSpin]);
 
-  // Automatic spin loop scheduler (paused while bonus or info modal is active)
+  // Automatic spin loop scheduler (paused while bonus, count-up, or info modal is active)
   useEffect(() => {
     if (
       !isAutoSpin ||
       isSpinning ||
       infoOpen ||
       bonusPending ||
+      isCountingToBank ||
       coinFlipPhase !== 'idle'
     ) {
       return;
@@ -627,7 +759,7 @@ export default function App() {
         autoTimeoutRef.current = null;
       }
     };
-  }, [balance, bet, bonusPending, coinFlipPhase, infoOpen, isAutoSpin, isBigWin, isCelebrating, isSpinning, startSpin]);
+  }, [balance, bet, bonusPending, coinFlipPhase, infoOpen, isAutoSpin, isBigWin, isCelebrating, isCountingToBank, isSpinning, startSpin]);
 
   // Spacebar shortcut to spin or slam-stop
   useEffect(() => {
@@ -636,7 +768,7 @@ export default function App() {
         if (e.key === 'Escape') setInfoOpen(false);
         return;
       }
-      if (bonusPending || coinFlipPhase !== 'idle') return;
+      if (bonusPending || isCountingToBank || coinFlipPhase !== 'idle') return;
       if (e.code === 'Space') {
         e.preventDefault();
         if (isSpinningRef.current) {
@@ -648,7 +780,7 @@ export default function App() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [bonusPending, coinFlipPhase, handleStop, infoOpen, startSpin]);
+  }, [bonusPending, coinFlipPhase, handleStop, infoOpen, isCountingToBank, startSpin]);
 
   const handleDecreaseBet = () => {
     casinoAudio.playButtonClick();
@@ -675,12 +807,68 @@ export default function App() {
     setBalance(TOPUP_AMOUNT);
   };
 
+  const handleToggleMute = () => {
+    if (muted || volume <= 0) {
+      if (volume <= 0) setVolume(0.8);
+      setMuted(false);
+    } else {
+      setMuted(true);
+    }
+  };
+
+  const handleVolumeChange = (nextVal: number) => {
+    const clamped = Math.max(0, Math.min(1, nextVal));
+    setVolume(clamped);
+    if (clamped <= 0) {
+      setMuted(true);
+    } else if (muted) {
+      setMuted(false);
+    }
+  };
+
+  const effectiveVolumePct = muted ? 0 : Math.round(volume * 100);
+
   return (
     <div className="relative h-dvh w-screen overflow-hidden flex flex-col items-center justify-center px-2 sm:px-6 py-2">
       <TheaterBackground />
       <CelebrationCanvas active={isCelebrating} isBigWin={isBigWin} />
 
-      {/* Top corner subtle utility controls (INFO & Audio Mute) */}
+      {/* Left corner volume slider */}
+      <div className="fixed top-2.5 left-3 sm:top-4 sm:left-5 z-30 flex items-center gap-2 h-9 px-2.5 sm:px-3 rounded-lg bg-[#182030]/85 border border-slate-400/40 text-slate-100 shadow-lg backdrop-blur-xs">
+        <button
+          type="button"
+          onClick={handleToggleMute}
+          aria-label={muted || volume <= 0 ? 'Geluid aanzetten' : 'Geluid dempen'}
+          title={muted || volume <= 0 ? 'Geluid aan' : 'Geluid uit'}
+          className="flex items-center justify-center text-amber-300 hover:text-amber-200 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 rounded"
+        >
+          {muted || volume <= 0 ? (
+            <VolumeX className="w-4 h-4 text-slate-400" />
+          ) : volume < 0.5 ? (
+            <Volume1 className="w-4 h-4 text-amber-300" />
+          ) : (
+            <Volume2 className="w-4 h-4 text-amber-300" />
+          )}
+        </button>
+        <input
+          type="range"
+          min={0}
+          max={100}
+          step={1}
+          value={effectiveVolumePct}
+          onChange={(e) => handleVolumeChange(Number(e.target.value) / 100)}
+          aria-label="Geluidsvolume"
+          className="volume-slider w-16 sm:w-24 cursor-pointer"
+          style={{
+            background: `linear-gradient(to right, #facc48 0%, #facc48 ${effectiveVolumePct}%, #334155 ${effectiveVolumePct}%, #334155 100%)`,
+          }}
+        />
+        <span className="hidden sm:inline-block w-8 text-right text-[11px] font-bold tabular-nums text-slate-200 select-none">
+          {effectiveVolumePct}%
+        </span>
+      </div>
+
+      {/* Top right utility controls (INFO & Audio Mute) */}
       <div className="fixed top-2.5 right-3 sm:top-4 sm:right-5 z-30 flex items-center gap-2">
         <button
           type="button"
@@ -689,29 +877,37 @@ export default function App() {
             setInfoOpen(true);
           }}
           aria-label="Spelinformatie en uitbetalingstabel"
-          className="flex items-center gap-1.5 h-9 px-3 rounded-lg bg-[#24093d]/80 hover:bg-[#3a1261]/90 border border-amber-300/45 text-amber-100 text-xs font-bold tracking-wider shadow-lg backdrop-blur-xs transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+          className="flex items-center gap-1.5 h-9 px-3 rounded-lg bg-[#182030]/85 hover:bg-[#243045]/95 border border-slate-400/40 text-slate-100 text-xs font-bold tracking-wider shadow-lg backdrop-blur-xs transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
         >
           <Info className="w-4 h-4 text-amber-300" />
           <span>INFO</span>
         </button>
         <button
           type="button"
-          onClick={() => setMuted((m) => !m)}
-          aria-label={muted ? 'Geluid aanzetten' : 'Geluid dempen'}
-          title={muted ? 'Geluid aan' : 'Geluid uit'}
-          className="flex items-center justify-center w-9 h-9 rounded-lg bg-[#24093d]/80 hover:bg-[#3a1261]/90 border border-amber-300/45 text-amber-200 shadow-lg backdrop-blur-xs transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+          onClick={handleToggleMute}
+          aria-label={muted || volume <= 0 ? 'Geluid aanzetten' : 'Geluid dempen'}
+          title={muted || volume <= 0 ? 'Geluid aan' : 'Geluid uit'}
+          className="flex items-center justify-center w-9 h-9 rounded-lg bg-[#182030]/85 hover:bg-[#243045]/95 border border-slate-400/40 text-slate-100 shadow-lg backdrop-blur-xs transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
         >
-          {muted ? <VolumeX className="w-4 h-4 text-amber-200/70" /> : <Volume2 className="w-4 h-4 text-amber-300" />}
+          {muted || volume <= 0 ? (
+            <VolumeX className="w-4 h-4 text-slate-400" />
+          ) : (
+            <Volume2 className="w-4 h-4 text-amber-300" />
+          )}
         </button>
       </div>
 
       {/* Centered Slot Machine Assembly */}
       <main className="relative z-10 flex flex-col items-center w-full max-w-[940px] md:pr-8">
         <MarqueeHeader
-          jackpot={jackpot}
+          bankBalance={bankBalance}
+          canWithdraw={bankBalance > 0}
+          isSpinning={isSpinning}
+          isCountingToBank={isCountingToBank}
           isCelebrating={isCelebrating}
           showSpecialWin={showSpecialWinBanner}
           isDogSpeaking={isDogSpeaking}
+          onWithdrawStep={handleWithdrawStep}
         />
 
         <div className="relative flex items-center justify-center w-full">
@@ -722,36 +918,20 @@ export default function App() {
               isCelebrating={isCelebrating}
               isSpinning={isSpinning}
               lastWinBanner={lastWinBanner}
-              coinOverlay={
-                coinFlipPhase !== 'idle' ? (
-                  <CoinFlipBonus
-                    phase={coinFlipPhase}
-                    gambleAmount={gambleAmount}
-                    visibleSide={coinVisibleSide}
-                    flipAnimClass={coinFlipAnimClass}
-                    flipKey={coinFlipKey}
-                    lastOutcome={lastCoinOutcome}
-                  />
-                ) : undefined
-              }
             />
             <ControlDeck
               balance={balance}
               bet={bet}
               lastWin={lastWin}
               gambleAmount={gambleAmount}
-              isGambleActive={
-                coinFlipPhase === 'choosing' ||
-                coinFlipPhase === 'flipping' ||
-                coinFlipPhase === 'won'
-              }
-              isCoinFlipping={coinFlipPhase === 'flipping'}
-              selectedCoinSide={selectedCoinSide}
+              coinFlipPhase={coinFlipPhase}
+              lastCoinOutcome={lastCoinOutcome}
               isSpinning={isSpinning}
               isBonusPending={bonusPending}
+              isCountingToBank={isCountingToBank}
               isAutoSpin={isAutoSpin}
-              canDecreaseBet={betIndex > 0 && !bonusPending}
-              canIncreaseBet={betIndex < BET_STEPS.length - 1 && !bonusPending}
+              canDecreaseBet={betIndex > 0 && !bonusPending && !isCountingToBank}
+              canIncreaseBet={betIndex < BET_STEPS.length - 1 && !bonusPending && !isCountingToBank}
               onSpin={() => startSpin(false)}
               onStop={handleStop}
               onDecreaseBet={handleDecreaseBet}
@@ -766,14 +946,14 @@ export default function App() {
 
           <PullLever
             pulled={leverPulled}
-            disabled={isSpinning || bonusPending}
+            disabled={isSpinning || bonusPending || isCountingToBank}
             onPull={() => startSpin(true)}
           />
         </div>
 
         {/* Quiet Dutch entertainment notice */}
-        <p className="mt-1.5 sm:mt-2 text-center text-[10px] sm:text-xs text-amber-100/60 tracking-wide whitespace-nowrap">
-          Gratis virtueel spel · Alleen voor vermaak · Geen echt geld of prijzen
+        <p className="mt-2 sm:mt-2.5 text-center text-[10px] sm:text-xs text-slate-300/65 tracking-wide whitespace-nowrap">
+          Gratis virtueel spel • Alleen voor vermaak • Geen echt geld of prijzen
         </p>
       </main>
 

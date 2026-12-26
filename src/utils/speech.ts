@@ -58,9 +58,14 @@ export function cancelDogSpeech(): void {
  * preferring a German (de-DE) or Dutch (nl-NL) voice with pitch 0.85 and rate 0.95.
  * Always invokes `onDone` reliably via speech events or a safety fallback timer.
  */
-export function speakDogWinPhrase(muted: boolean, onDone: () => void): () => void {
+export function speakDogWinPhrase(
+  muted: boolean,
+  onDone: () => void,
+  volume = 0.8,
+): () => void {
   let finished = false;
   let fallbackTimer: number | null = null;
+  const clampedVol = Math.max(0, Math.min(1, volume));
 
   const finish = () => {
     if (finished) return;
@@ -72,7 +77,7 @@ export function speakDogWinPhrase(muted: boolean, onDone: () => void): () => voi
     onDone();
   };
 
-  if (muted || typeof window === 'undefined' || !('speechSynthesis' in window)) {
+  if (muted || clampedVol <= 0 || typeof window === 'undefined' || !('speechSynthesis' in window)) {
     // Still show the joyful bouncing dog animation briefly even when muted
     fallbackTimer = window.setTimeout(finish, 2600);
     return () => {
@@ -95,7 +100,7 @@ export function speakDogWinPhrase(muted: boolean, onDone: () => void): () => voi
 
     utterance.pitch = 0.85;
     utterance.rate = 0.95;
-    utterance.volume = 1;
+    utterance.volume = clampedVol;
 
     utterance.onend = () => {
       // Brief pause after the last syllable so the bounce finishes naturally

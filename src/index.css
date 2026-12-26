@@ -19,15 +19,15 @@ body,
   padding: 0;
   overflow: hidden;
   font-family: var(--font-ui);
-  background: #120424;
+  background: #100826;
   -webkit-font-smoothing: antialiased;
 }
 
-/* Marquee bulb twinkle & win chase animations */
+/* Marquee bulb / accent pulse animations */
 @keyframes bulb-pulse-a {
   0%, 100% {
     opacity: 1;
-    filter: brightness(1.25) drop-shadow(0 0 6px rgba(255, 224, 110, 0.95));
+    filter: brightness(1.2) drop-shadow(0 0 6px rgba(251, 191, 36, 0.9));
   }
   50% {
     opacity: 0.45;
@@ -42,7 +42,7 @@ body,
   }
   50% {
     opacity: 1;
-    filter: brightness(1.25) drop-shadow(0 0 6px rgba(255, 224, 110, 0.95));
+    filter: brightness(1.2) drop-shadow(0 0 6px rgba(251, 191, 36, 0.9));
   }
 }
 
@@ -62,23 +62,23 @@ body,
   animation: bulb-pulse-b 0.32s ease-in-out infinite;
 }
 
-/* Floating stage dust sparkles */
+/* Floating night sky star twinkle */
 @keyframes float-sparkle {
   0%, 100% {
-    transform: translateY(0px) scale(0.85);
-    opacity: 0.2;
+    transform: scale(0.82);
+    opacity: 0.28;
   }
   50% {
-    transform: translateY(-22px) scale(1.2);
-    opacity: 0.9;
+    transform: scale(1.18);
+    opacity: 0.95;
   }
 }
 
 .stage-sparkle {
-  animation: float-sparkle var(--dur, 5s) ease-in-out var(--delay, 0s) infinite;
+  animation: float-sparkle var(--dur, 4.5s) ease-in-out var(--delay, 0s) infinite;
 }
 
-/* Gentle Dutch flag flutter */
+/* Gentle flag flutter */
 @keyframes flag-wave {
   0%, 100% {
     transform: skewY(0deg) scaleX(1);
@@ -99,7 +99,7 @@ body,
     filter: drop-shadow(0 0 8px rgba(255, 215, 64, 0.7));
   }
   50% {
-    transform: scale(1.1);
+    transform: scale(1.09);
     filter: drop-shadow(0 0 18px rgba(255, 232, 115, 1));
   }
 }
@@ -120,115 +120,137 @@ body,
   animation: payline-dash 0.75s linear infinite;
 }
 
-/* Gold text shine sweep */
-@keyframes gold-shimmer {
-  0% {
-    background-position: 0% 50%;
-  }
-  50% {
-    background-position: 100% 50%;
-  }
-  100% {
-    background-position: 0% 50%;
-  }
-}
-
+/* Gold metallic title text */
 .gold-jackpot-text {
   background: linear-gradient(
     180deg,
-    #fff7cc 0%,
-    #ffd75c 28%,
-    #e5a319 54%,
-    #a96507 78%,
-    #ffe68f 100%
+    #fff9d6 0%,
+    #ffe073 30%,
+    #eab026 58%,
+    #a86408 82%,
+    #ffe58a 100%
   );
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  filter: drop-shadow(0 3px 0 #5b2d00) drop-shadow(0 6px 14px rgba(0, 0, 0, 0.75));
+  filter: drop-shadow(0 2px 0 #3d1d00) drop-shadow(0 4px 12px rgba(0, 0, 0, 0.85));
 }
 
-/* Digital LED box */
+/* Sleek dark slate digital LED screen matching the metallic cabinet */
 .led-screen {
   background:
-    radial-gradient(ellipse at 50% 0%, rgba(110, 24, 12, 0.45), transparent 70%),
-    linear-gradient(180deg, #1b0504 0%, #2a0906 50%, #160403 100%);
+    linear-gradient(180deg, #0b101b 0%, #121926 55%, #090d16 100%);
   box-shadow:
-    inset 0 3px 10px rgba(0, 0, 0, 0.9),
-    inset 0 -1px 2px rgba(255, 140, 80, 0.2),
-    0 1px 0 rgba(255, 224, 150, 0.35);
+    inset 0 2px 8px rgba(0, 0, 0, 0.92),
+    inset 0 -1px 1px rgba(148, 163, 184, 0.14),
+    0 1px 0 rgba(255, 255, 255, 0.12);
 }
 
 .led-digits {
   font-family: var(--font-led);
   font-variant-numeric: tabular-nums;
-  color: #ffb84d;
+  color: #facc48;
   text-shadow:
-    0 0 6px rgba(255, 120, 30, 0.95),
-    0 0 14px rgba(255, 68, 20, 0.65);
+    0 0 8px rgba(250, 204, 72, 0.55),
+    0 0 16px rgba(245, 158, 11, 0.3);
 }
 
 .led-digits-win {
-  color: #ffe875;
+  color: #fef08a;
   text-shadow:
-    0 0 8px rgba(255, 210, 40, 0.95),
-    0 0 18px rgba(255, 120, 20, 0.8);
+    0 0 10px rgba(253, 224, 71, 0.95),
+    0 0 22px rgba(245, 158, 11, 0.7);
 }
 
-/* Glossy 3D arcade cabinet buttons */
-.btn-chrome-bezel {
-  background: linear-gradient(180deg, #f3f4f6 0%, #9ca3af 35%, #4b5563 70%, #d1d5db 100%);
+/* Modern dark gunmetal cabinet surfaces */
+.cabinet-metal-shell {
+  background: linear-gradient(180deg, #3c485c 0%, #273040 16%, #1d2533 60%, #151b26 100%);
   box-shadow:
-    0 5px 12px rgba(0, 0, 0, 0.65),
-    inset 0 1px 1px rgba(255, 255, 255, 0.85);
+    0 24px 55px rgba(4, 2, 16, 0.92),
+    inset 0 1.5px 1px rgba(226, 232, 240, 0.38),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.7);
+}
+
+.cabinet-console-surface {
+  background: linear-gradient(180deg, #323c4e 0%, #222a38 35%, #171d29 100%);
+  box-shadow:
+    inset 0 1.5px 1px rgba(226, 232, 240, 0.28),
+    inset 0 -6px 14px rgba(0, 0, 0, 0.65);
+}
+
+/* Glossy 3D metallic arcade cabinet buttons */
+.btn-chrome-bezel {
+  background: linear-gradient(180deg, #4b5568 0%, #293242 45%, #141923 100%);
+  box-shadow:
+    0 6px 16px rgba(0, 0, 0, 0.75),
+    0 0 22px rgba(34, 197, 94, 0.28),
+    inset 0 1.5px 2px rgba(226, 232, 240, 0.4);
+}
+
+.btn-slate-gloss {
+  background: linear-gradient(180deg, #445066 0%, #2a3344 45%, #1b2230 100%);
+  box-shadow:
+    0 3px 0 #0d111a,
+    0 4px 10px rgba(0, 0, 0, 0.55),
+    inset 0 1px 1.5px rgba(226, 232, 240, 0.35);
+}
+
+.btn-slate-gloss:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow:
+    0 1px 0 #0d111a,
+    0 2px 4px rgba(0, 0, 0, 0.5),
+    inset 0 2px 4px rgba(0, 0, 0, 0.45);
 }
 
 .btn-red-gloss {
-  background: linear-gradient(180deg, #ff7b7b 0%, #e02424 22%, #991b1b 78%, #5e0d0d 100%);
+  background: linear-gradient(180deg, #ef5a5a 0%, #cc2936 28%, #8f1620 82%, #590b12 100%);
   box-shadow:
-    0 4px 0 #4a0808,
-    0 6px 12px rgba(0, 0, 0, 0.55),
-    inset 0 2px 3px rgba(255, 215, 215, 0.55);
+    0 4px 0 #3a060b,
+    0 6px 14px rgba(0, 0, 0, 0.55),
+    0 0 14px rgba(239, 68, 68, 0.32),
+    inset 0 1.5px 2px rgba(255, 210, 210, 0.48);
 }
 
 .btn-red-gloss:active:not(:disabled) {
   transform: translateY(3px);
   box-shadow:
-    0 1px 0 #4a0808,
+    0 1px 0 #3a060b,
     0 2px 5px rgba(0, 0, 0, 0.5),
     inset 0 2px 4px rgba(0, 0, 0, 0.35);
 }
 
 .btn-gold-gloss {
-  background: linear-gradient(180deg, #fff3b0 0%, #f5b726 24%, #b97507 78%, #6d4103 100%);
+  background: linear-gradient(180deg, #fde68a 0%, #d99b26 30%, #99650b 82%, #5c3a04 100%);
   box-shadow:
-    0 4px 0 #452800,
+    0 4px 0 #3b2400,
     0 6px 12px rgba(0, 0, 0, 0.55),
-    inset 0 2px 3px rgba(255, 250, 215, 0.7);
+    inset 0 1.5px 2px rgba(255, 250, 215, 0.65);
 }
 
 .btn-gold-gloss:active:not(:disabled) {
   transform: translateY(3px);
   box-shadow:
-    0 1px 0 #452800,
+    0 1px 0 #3b2400,
     0 2px 5px rgba(0, 0, 0, 0.5),
     inset 0 2px 4px rgba(0, 0, 0, 0.3);
 }
 
 .btn-blue-gloss {
-  background: linear-gradient(180deg, #7dd3fc 0%, #0284c7 24%, #075985 78%, #0c3554 100%);
+  background: linear-gradient(180deg, #52b8f5 0%, #1d7ed1 28%, #0e5294 82%, #093566 100%);
   box-shadow:
-    0 4px 0 #072238,
-    0 6px 12px rgba(0, 0, 0, 0.55),
-    inset 0 2px 3px rgba(224, 242, 254, 0.6);
+    0 4px 0 #07203d,
+    0 6px 14px rgba(0, 0, 0, 0.55),
+    0 0 16px rgba(56, 189, 248, 0.32),
+    inset 0 1.5px 2px rgba(224, 242, 254, 0.55);
 }
 
 .btn-blue-gloss-active {
-  background: linear-gradient(180deg, #bae6fd 0%, #0ea5e9 22%, #0369a1 78%, #075985 100%);
+  background: linear-gradient(180deg, #7dd3fc 0%, #0ea5e9 26%, #0369a1 80%, #074673 100%);
   box-shadow:
-    0 3px 0 #072238,
-    0 0 18px rgba(56, 189, 248, 0.85),
-    inset 0 2px 4px rgba(255, 255, 255, 0.75);
+    0 3px 0 #07203d,
+    0 0 20px rgba(56, 189, 248, 0.78),
+    inset 0 1.5px 3px rgba(255, 255, 255, 0.7);
 }
 
 .btn-blue-gloss:active:not(:disabled),
@@ -237,27 +259,27 @@ body,
 }
 
 .btn-green-spin {
-  background: radial-gradient(circle at 38% 26%, #9ef79e 0%, #34c759 28%, #15803d 68%, #0b4a22 100%);
+  background: radial-gradient(circle at 38% 26%, #86efac 0%, #22c55e 32%, #15803d 72%, #0b4a22 100%);
   box-shadow:
-    0 6px 0 #073016,
-    0 10px 20px rgba(0, 0, 0, 0.65),
-    0 0 20px rgba(52, 199, 89, 0.35),
-    inset 0 3px 5px rgba(235, 255, 235, 0.65);
+    0 5px 0 #062b14,
+    0 10px 22px rgba(0, 0, 0, 0.68),
+    0 0 24px rgba(34, 197, 94, 0.5),
+    inset 0 2.5px 4px rgba(235, 255, 235, 0.62);
 }
 
 .btn-green-spin:hover:not(:disabled) {
   filter: brightness(1.08);
   box-shadow:
-    0 6px 0 #073016,
-    0 10px 24px rgba(0, 0, 0, 0.7),
-    0 0 28px rgba(74, 222, 128, 0.55),
-    inset 0 3px 6px rgba(255, 255, 255, 0.8);
+    0 5px 0 #062b14,
+    0 10px 26px rgba(0, 0, 0, 0.72),
+    0 0 32px rgba(74, 222, 128, 0.7),
+    inset 0 3px 5px rgba(255, 255, 255, 0.78);
 }
 
 .btn-green-spin:active:not(:disabled) {
-  transform: translateY(4px);
+  transform: translateY(3px);
   box-shadow:
-    0 2px 0 #073016,
+    0 2px 0 #062b14,
     0 4px 10px rgba(0, 0, 0, 0.65),
     inset 0 3px 8px rgba(0, 0, 0, 0.35);
 }
@@ -267,15 +289,15 @@ body,
   width: 6px;
 }
 .modal-scroll::-webkit-scrollbar-track {
-  background: rgba(18, 4, 36, 0.6);
+  background: rgba(16, 8, 38, 0.65);
   border-radius: 999px;
 }
 .modal-scroll::-webkit-scrollbar-thumb {
-  background: rgba(245, 183, 38, 0.5);
+  background: rgba(250, 204, 72, 0.5);
   border-radius: 999px;
 }
 
-/* Festive glowing pulse for wins above 50 Buncoin */
+/* Festive glowing pulse for special wins >= 20 Bc */
 @keyframes special-win-pulse {
   0%, 100% {
     box-shadow:
@@ -295,7 +317,7 @@ body,
 }
 
 .special-win-banner {
-  background: linear-gradient(180deg, #b91c1c 0%, #7f1d1d 52%, #520909 100%);
+  background: linear-gradient(180deg, #991b1b 0%, #5c0d0d 58%, #360606 100%);
   border: 2px solid #ffe47a;
   animation: special-win-pulse 0.9s ease-in-out infinite;
 }
@@ -392,161 +414,95 @@ body,
   animation: dog-mouth-cavity 0.92s ease-in-out infinite;
 }
 
-/* 3D Buncoin toss & flip animations */
-.coin-stage {
-  perspective: 1100px;
-}
-
-.coin-3d {
-  position: relative;
-  transform-style: preserve-3d;
-  will-change: transform;
-}
-
-.coin-face {
-  position: absolute;
-  inset: 0;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-}
-
-.coin-face-back {
-  transform: rotateY(180deg);
-}
-
-@keyframes coin-flip-to-kop {
-  0% {
-    transform: rotateY(0deg) scale(1);
-  }
-  25% {
-    transform: rotateY(540deg) scale(1.16) translateY(-14px);
-  }
-  55% {
-    transform: rotateY(1170deg) scale(1.14) translateY(-10px);
-  }
-  82% {
-    transform: rotateY(1620deg) scale(1.05) translateY(-2px);
-  }
-  100% {
-    transform: rotateY(1800deg) scale(1) translateY(0px);
-  }
-}
-
-@keyframes coin-flip-to-munt {
-  0% {
-    transform: rotateY(0deg) scale(1);
-  }
-  25% {
-    transform: rotateY(540deg) scale(1.16) translateY(-14px);
-  }
-  55% {
-    transform: rotateY(1170deg) scale(1.14) translateY(-10px);
-  }
-  82% {
-    transform: rotateY(1710deg) scale(1.05) translateY(-2px);
-  }
-  100% {
-    transform: rotateY(1980deg) scale(1) translateY(0px);
-  }
-}
-
-@keyframes coin-flip-from-munt-to-kop {
-  0% {
-    transform: rotateY(180deg) scale(1);
-  }
-  25% {
-    transform: rotateY(720deg) scale(1.16) translateY(-14px);
-  }
-  55% {
-    transform: rotateY(1350deg) scale(1.14) translateY(-10px);
-  }
-  82% {
-    transform: rotateY(1890deg) scale(1.05) translateY(-2px);
-  }
-  100% {
-    transform: rotateY(2160deg) scale(1) translateY(0px);
-  }
-}
-
-@keyframes coin-flip-from-munt-to-munt {
-  0% {
-    transform: rotateY(180deg) scale(1);
-  }
-  25% {
-    transform: rotateY(720deg) scale(1.16) translateY(-14px);
-  }
-  55% {
-    transform: rotateY(1350deg) scale(1.14) translateY(-10px);
-  }
-  82% {
-    transform: rotateY(1800deg) scale(1.05) translateY(-2px);
-  }
-  100% {
-    transform: rotateY(1980deg) scale(1) translateY(0px);
-  }
-}
-
-@keyframes coin-idle-shimmer {
-  0%, 100% {
-    filter: drop-shadow(0 0 18px rgba(255, 214, 70, 0.45)) drop-shadow(0 12px 18px rgba(0, 0, 0, 0.7));
-  }
-  50% {
-    filter: drop-shadow(0 0 28px rgba(255, 232, 120, 0.75)) drop-shadow(0 12px 20px rgba(0, 0, 0, 0.75));
-  }
-}
-
-.coin-idle-glow {
-  animation: coin-idle-shimmer 2.2s ease-in-out infinite;
-}
-
-.coin-anim-k-k {
-  animation: coin-flip-to-kop 1.45s cubic-bezier(0.22, 0.85, 0.3, 1) forwards;
-}
-
-.coin-anim-k-m {
-  animation: coin-flip-to-munt 1.45s cubic-bezier(0.22, 0.85, 0.3, 1) forwards;
-}
-
-.coin-anim-m-k {
-  animation: coin-flip-from-munt-to-kop 1.45s cubic-bezier(0.22, 0.85, 0.3, 1) forwards;
-}
-
-.coin-anim-m-m {
-  animation: coin-flip-from-munt-to-munt 1.45s cubic-bezier(0.22, 0.85, 0.3, 1) forwards;
-}
-
-@keyframes bonus-modal-enter {
-  0% {
-    opacity: 0;
-    transform: scale(0.92) translateY(10px);
-  }
-  100% {
-    opacity: 1;
-    transform: scale(1) translateY(0px);
-  }
-}
-
-.bonus-modal-enter {
-  animation: bonus-modal-enter 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-@keyframes coin-green-glow {
-  0%, 100% {
+/* Alternating 150ms green ring blink for active Kop & Munt buttons */
+@keyframes coin-ring-blink-a {
+  0%, 49.9% {
+    background-color: rgba(74, 222, 128, 0.32);
     box-shadow:
       0 0 0 4px #4ade80,
-      0 0 14px rgba(74, 222, 128, 0.75),
+      0 0 18px rgba(74, 222, 128, 0.95),
+      0 0 28px rgba(34, 197, 94, 0.7),
       0 4px 10px rgba(0, 0, 0, 0.55);
+    filter: brightness(1.08);
   }
-  50% {
+  50%, 100% {
+    background-color: transparent;
     box-shadow:
-      0 0 0 5px #86efac,
-      0 0 24px rgba(74, 222, 128, 1),
-      0 4px 12px rgba(0, 0, 0, 0.6);
+      0 0 0 2px rgba(74, 222, 128, 0.2),
+      0 3px 8px rgba(0, 0, 0, 0.45);
+    filter: brightness(0.92);
   }
 }
 
-.coin-btn-active {
-  animation: coin-green-glow 1.15s ease-in-out infinite;
+@keyframes coin-ring-blink-b {
+  0%, 49.9% {
+    background-color: transparent;
+    box-shadow:
+      0 0 0 2px rgba(74, 222, 128, 0.2),
+      0 3px 8px rgba(0, 0, 0, 0.45);
+    filter: brightness(0.92);
+  }
+  50%, 100% {
+    background-color: rgba(74, 222, 128, 0.32);
+    box-shadow:
+      0 0 0 4px #4ade80,
+      0 0 18px rgba(74, 222, 128, 0.95),
+      0 0 28px rgba(34, 197, 94, 0.7),
+      0 4px 10px rgba(0, 0, 0, 0.55);
+    filter: brightness(1.08);
+  }
+}
+
+.coin-blink-kop {
+  animation: coin-ring-blink-a 0.3s linear infinite;
+}
+
+.coin-blink-munt {
+  animation: coin-ring-blink-b 0.3s linear infinite;
+}
+
+.coin-chase-kop {
+  animation: coin-ring-blink-a 0.14s linear infinite;
+}
+
+.coin-chase-munt {
+  animation: coin-ring-blink-b 0.14s linear infinite;
+}
+
+/* Sleek metallic-gold volume slider matching top bar */
+.volume-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 999px;
+  outline: none;
+}
+
+.volume-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background: radial-gradient(circle at 35% 30%, #fff7cc 0%, #facc48 45%, #b45309 100%);
+  border: 1.5px solid #fef08a;
+  box-shadow: 0 0 8px rgba(250, 204, 72, 0.75), 0 2px 4px rgba(0, 0, 0, 0.7);
+  cursor: pointer;
+  transition: transform 0.12s ease;
+}
+
+.volume-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.15);
+}
+
+.volume-slider::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background: radial-gradient(circle at 35% 30%, #fff7cc 0%, #facc48 45%, #b45309 100%);
+  border: 1.5px solid #fef08a;
+  box-shadow: 0 0 8px rgba(250, 204, 72, 0.75), 0 2px 4px rgba(0, 0, 0, 0.7);
+  cursor: pointer;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -560,9 +516,10 @@ body,
   .dog-speaking-bounce,
   .dog-jaw-talking,
   .dog-mouth-talking,
-  .coin-idle-glow,
-  .bonus-modal-enter,
-  .coin-btn-active {
+  .coin-blink-kop,
+  .coin-blink-munt,
+  .coin-chase-kop,
+  .coin-chase-munt {
     animation: none !important;
   }
 }

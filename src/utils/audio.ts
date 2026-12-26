@@ -4,19 +4,47 @@
  */
 class CasinoAudioEngine {
   private ctx: AudioContext | null = null;
+  private masterGainNode: GainNode | null = null;
   private outputNode: AudioNode | null = null;
   private muted = false;
+  private volume = 0.8;
+
+  private getEffectiveGain(): number {
+    return this.muted ? 0 : 2.0 * this.volume;
+  }
 
   public setMuted(muted: boolean) {
     this.muted = muted;
+    if (this.masterGainNode && this.ctx) {
+      this.masterGainNode.gain.setTargetAtTime(
+        this.getEffectiveGain(),
+        this.ctx.currentTime,
+        0.015,
+      );
+    }
   }
 
   public isMuted(): boolean {
     return this.muted;
   }
 
+  public setVolume(volume: number) {
+    this.volume = Math.max(0, Math.min(1, volume));
+    if (this.masterGainNode && this.ctx) {
+      this.masterGainNode.gain.setTargetAtTime(
+        this.getEffectiveGain(),
+        this.ctx.currentTime,
+        0.015,
+      );
+    }
+  }
+
+  public getVolume(): number {
+    return this.volume;
+  }
+
   private ensureContext(): { ctx: AudioContext; out: AudioNode } | null {
-    if (this.muted || typeof window === 'undefined') return null;
+    if (this.muted || this.volume <= 0 || typeof window === 'undefined') return null;
     try {
       if (!this.ctx) {
         const AudioCtx =
@@ -26,9 +54,9 @@ class CasinoAudioEngine {
         if (!AudioCtx) return null;
         this.ctx = new AudioCtx();
 
-        // Master gain boosted through a gentle limiter for loud, punchy, distortion-free sound
+        // Master gain scaled by user volume slider & limited cleanly
         const masterGain = this.ctx.createGain();
-        masterGain.gain.value = 1.6;
+        masterGain.gain.value = this.getEffectiveGain();
 
         const compressor = this.ctx.createDynamicsCompressor();
         compressor.threshold.setValueAtTime(-10, this.ctx.currentTime);
@@ -39,6 +67,7 @@ class CasinoAudioEngine {
 
         masterGain.connect(compressor);
         compressor.connect(this.ctx.destination);
+        this.masterGainNode = masterGain;
         this.outputNode = masterGain;
       }
       if (this.ctx.state === 'suspended') {
@@ -169,6 +198,48 @@ class CasinoAudioEngine {
     this.playTone(783.99, 0.09, 'triangle', 0.26, 0);
     this.playTone(1046.5, 0.14, 'triangle', 0.28, 0.065);
     this.playTone(1567.98, 0.22, 'sine', 0.16, 0.12);
+  }
+
+  /**
+   * Bright ascending classic Dutch arcade alert played when Kop of Munt activates.
+   */
+  public playGambleActivate() {
+    const start = 0.26;
+    this.playTone(659.25, 0.1, 'triangle', 0.22, start);
+    this.playTone(987.77, 0.1, 'triangle', 0.24, start + 0.09);
+    this.playTone(1318.5, 0.16, 'triangle', 0.26, start + 0.18);
+    this.playTone(1975.53, 0.18, 'sine', 0.11, start + 0.18);
+  }
+
+  /**
+   * Classic two-tone fruit-machine alternating lamp tick (150ms Kop/Munt blink).
+   */
+  public playGambleBlinkTick(isHigh: boolean) {
+    const freq = isHigh ? 987.77 : 783.99;
+    this.playTone(freq, 0.055, 'triangle', 0.095, 0);
+    this.playTone(freq * 2, 0.035, 'sine', 0.03, 0);
+  }
+
+  /**
+   * Crisp metallic coin tick for De BunBank save/withdraw steps.
+   */
+  public playBankTick(direction: 'save' | 'withdraw') {
+    if (direction === 'save') {
+      this.playTone(1180, 0.055, 'triangle', 0.19, 0, 1560);
+      this.playTone(2360, 0.04, 'sine', 0.07, 0);
+    } else {
+      this.playTone(980, 0.055, 'triangle', 0.19, 0, 740);
+      this.playTone(1480, 0.035, 'sine', 0.06, 0);
+    }
+  }
+
+  /**
+   * Short cheerful digital coin-teller tick played on each roll-up step into De BunBank.
+   */
+  public playCountUpTick(stepIndex = 0) {
+    const baseFreq = 1240 + (stepIndex % 6) * 55;
+    this.playTone(baseFreq, 0.036, 'triangle', 0.065, 0, baseFreq * 1.28);
+    this.playTone(baseFreq * 2, 0.024, 'sine', 0.02, 0);
   }
 }
 

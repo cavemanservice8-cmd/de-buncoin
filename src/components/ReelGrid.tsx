@@ -23,7 +23,6 @@ interface ReelGridProps {
   isCelebrating: boolean;
   isSpinning: boolean;
   lastWinBanner: { amount: number; label: string } | null;
-  coinOverlay?: React.ReactNode;
 }
 
 export const ReelGrid: React.FC<ReelGridProps> = ({
@@ -32,7 +31,6 @@ export const ReelGrid: React.FC<ReelGridProps> = ({
   isCelebrating,
   isSpinning,
   lastWinBanner,
-  coinOverlay,
 }) => {
   const [hoveredLineId, setHoveredLineId] = useState<number | null>(null);
 
@@ -101,19 +99,19 @@ export const ReelGrid: React.FC<ReelGridProps> = ({
         onClick={() => setHoveredLineId((prev) => (prev === lineId ? null : lineId))}
         title={`Winlijn ${lineId}`}
         aria-label={`Toon winlijn ${lineId}`}
-        className={`relative flex items-center justify-center w-[18px] h-[18px] sm:w-[22px] sm:h-[22px] md:w-[25px] md:h-[25px] rounded-full text-[9px] sm:text-[10px] md:text-[11px] font-bold tabular-nums transition-transform duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-200 ${
+        className={`relative flex items-center justify-center w-[18px] h-[18px] sm:w-[21px] sm:h-[21px] md:w-[24px] md:h-[24px] rounded-full text-[9px] sm:text-[10px] md:text-[11px] font-bold tabular-nums transition-transform duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-200 ${
           isWin || isHover
-            ? 'scale-115 text-[#1a0500] border border-white/90'
-            : 'text-amber-50 border border-[#ffd86b]/85 hover:scale-110'
+            ? 'scale-115 text-[#0f172a] border border-white/95'
+            : 'text-slate-100 border border-slate-400/75 hover:scale-110 hover:border-amber-300'
         }`}
         style={{
           background: bgHighlight
             ? bgHighlight
-            : 'radial-gradient(circle at 35% 30%, #7a2c12 0%, #2d0b05 70%, #140402 100%)',
+            : 'radial-gradient(circle at 35% 28%, #475569 0%, #1e293b 65%, #0f172a 100%)',
           boxShadow:
             isWin || isHover
               ? `0 0 10px ${bgHighlight}, 0 0 4px #fff`
-              : '0 0 6px rgba(255, 200, 80, 0.35), inset 0 1px 2px rgba(255,224,150,0.25)',
+              : 'inset 0 1px 2px rgba(255,255,255,0.22), 0 1px 3px rgba(0,0,0,0.75)',
         }}
       >
         {lineId}
@@ -123,95 +121,51 @@ export const ReelGrid: React.FC<ReelGridProps> = ({
 
   return (
     <div
-      className={`relative w-full rounded-t-[20px] sm:rounded-t-[26px] p-[8px] sm:p-[12px] md:p-[14px] ${
+      className={`cabinet-metal-shell relative w-full rounded-t-[18px] sm:rounded-t-[24px] border-x border-t border-slate-300/35 p-[7px] sm:p-[11px] md:p-[13px] ${
         isCelebrating ? 'marquee-win-fast' : ''
       }`}
-      style={{
-        background:
-          'linear-gradient(180deg, #ffe799 0%, #e5a319 18%, #9b5b05 55%, #d9910b 85%, #6a3800 100%)',
-        boxShadow:
-          '0 18px 42px rgba(0,0,0,0.85), inset 0 2px 3px rgba(255,250,210,0.75)',
-      }}
     >
-      {/* Inner crimson marquee band with glowing warm-yellow bulbs */}
+      {/* Cyan accent indicator slits on outer left & right metallic rails */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none hidden sm:block absolute left-[2px] top-1/2 -translate-y-1/2 w-[3px] h-14 rounded-full bg-cyan-300/80 shadow-[0_0_8px_rgba(34,211,238,0.85)]"
+      />
+      <span
+        aria-hidden="true"
+        className="pointer-events-none hidden sm:block absolute right-[2px] top-1/2 -translate-y-1/2 w-[3px] h-14 rounded-full bg-cyan-300/80 shadow-[0_0_8px_rgba(34,211,238,0.85)]"
+      />
+
+      {/* Recessed dark metallic bezel with glowing warm-amber perimeter trim */}
       <div
-        className="relative rounded-[14px] sm:rounded-[18px] p-[11px] sm:p-[16px] md:p-[18px]"
+        className="relative rounded-[12px] sm:rounded-[16px] p-[6px] sm:p-[9px] md:p-[10px] border border-amber-400/75"
         style={{
           background:
-            'linear-gradient(180deg, #8c0c0c 0%, #b91c1c 16%, #6e0a0a 50%, #991b1b 84%, #5c0707 100%)',
+            'linear-gradient(180deg, #161d29 0%, #0e131c 50%, #171e2b 100%)',
           boxShadow:
-            'inset 0 2px 6px rgba(0,0,0,0.75), inset 0 -2px 5px rgba(255,140,80,0.25)',
+            '0 0 16px rgba(245, 158, 11, 0.2), inset 0 2px 8px rgba(0, 0, 0, 0.9)',
         }}
       >
-        {/* Top bulbs */}
-        <div className="pointer-events-none absolute top-[3px] sm:top-[5px] inset-x-4 flex justify-between">
-          {Array.from({ length: 19 }).map((_, i) => (
-            <span
-              key={`rt-${i}`}
-              className={`w-[5px] h-[5px] sm:w-[7px] sm:h-[7px] md:w-[8px] md:h-[8px] rounded-full bg-[#fff5c2] border border-[#92400e] ${
-                i % 2 === 0 ? 'marquee-bulb-a' : 'marquee-bulb-b'
-              }`}
-            />
-          ))}
-        </div>
-
-        {/* Bottom bulbs */}
-        <div className="pointer-events-none absolute bottom-[3px] sm:bottom-[5px] inset-x-4 flex justify-between">
-          {Array.from({ length: 19 }).map((_, i) => (
-            <span
-              key={`rb-${i}`}
-              className={`w-[5px] h-[5px] sm:w-[7px] sm:h-[7px] md:w-[8px] md:h-[8px] rounded-full bg-[#fff5c2] border border-[#92400e] ${
-                i % 2 === 1 ? 'marquee-bulb-a' : 'marquee-bulb-b'
-              }`}
-            />
-          ))}
-        </div>
-
-        {/* Left edge bulbs */}
-        <div className="pointer-events-none absolute inset-y-5 left-[3px] sm:left-[5px] flex flex-col justify-between">
-          {Array.from({ length: 9 }).map((_, i) => (
-            <span
-              key={`rl-${i}`}
-              className={`w-[5px] h-[5px] sm:w-[7px] sm:h-[7px] md:w-[8px] md:h-[8px] rounded-full bg-[#fff5c2] border border-[#92400e] ${
-                i % 2 === 0 ? 'marquee-bulb-b' : 'marquee-bulb-a'
-              }`}
-            />
-          ))}
-        </div>
-
-        {/* Right edge bulbs */}
-        <div className="pointer-events-none absolute inset-y-5 right-[3px] sm:right-[5px] flex flex-col justify-between">
-          {Array.from({ length: 9 }).map((_, i) => (
-            <span
-              key={`rr-${i}`}
-              className={`w-[5px] h-[5px] sm:w-[7px] sm:h-[7px] md:w-[8px] md:h-[8px] rounded-full bg-[#fff5c2] border border-[#92400e] ${
-                i % 2 === 1 ? 'marquee-bulb-b' : 'marquee-bulb-a'
-              }`}
-            />
-          ))}
-        </div>
-
-        {/* Main reel row with left & right payline indicators */}
-        <div className="flex items-stretch gap-1 sm:gap-2">
-          {/* Left numbered payline circles */}
-          <div className="flex flex-col justify-between py-1 sm:py-1.5 shrink-0">
+        {/* Main reel row with left (1-9) & right (10-18) payline tracks */}
+        <div className="flex items-stretch gap-1.5 sm:gap-2.5">
+          {/* Left numbered payline circles (1-9) */}
+          <div className="flex flex-col justify-between py-1 sm:py-1.5 px-1 sm:px-1.5 rounded-lg bg-[#0b1019]/85 border border-slate-500/35 shrink-0">
             {LEFT_INDICATORS.map((id) => renderIndicator(id, 'left'))}
           </div>
 
-          {/* Gold-framed 5x3 reel viewport */}
+          {/* Crisp metallic-framed 5x3 purple reel viewport */}
           <div
-            className="relative flex-1 rounded-lg sm:rounded-xl p-[3px] sm:p-[4px] overflow-hidden"
+            className="relative flex-1 rounded-lg sm:rounded-xl p-[2px] sm:p-[3px] overflow-hidden"
             style={{
               background:
-                'linear-gradient(180deg, #ffe380 0%, #c8870e 50%, #ffdf75 100%)',
-              boxShadow: 'inset 0 2px 6px rgba(0,0,0,0.65)',
+                'linear-gradient(180deg, #94a3b8 0%, #475569 35%, #1e293b 65%, #94a3b8 100%)',
+              boxShadow: 'inset 0 2px 6px rgba(0,0,0,0.75)',
             }}
           >
             <div
-              className="relative grid grid-cols-5 h-[clamp(145px,30vh,295px)] rounded-md sm:rounded-lg overflow-hidden"
+              className="relative grid grid-cols-5 h-[clamp(148px,30vh,296px)] rounded-md sm:rounded-lg overflow-hidden"
               style={{
                 background:
-                  'linear-gradient(180deg, #1b052e 0%, #310e54 18%, #3c1263 50%, #2d0b4e 82%, #180428 100%)',
+                  'linear-gradient(180deg, #1a0b34 0%, #2d1457 20%, #3a1a6d 50%, #2b1252 80%, #16092c 100%)',
               }}
             >
               {/* 5 spinning vertical reel columns */}
@@ -223,23 +177,15 @@ export const ReelGrid: React.FC<ReelGridProps> = ({
                   <div
                     key={reelIdx}
                     className={`relative h-full overflow-hidden ${
-                      reelIdx < 4
-                        ? 'border-r-[3px] sm:border-r-[3.5px] border-[#e8ad2e]'
-                        : ''
+                      reelIdx < 4 ? 'border-r border-violet-300/25' : ''
                     }`}
-                    style={{
-                      boxShadow:
-                        reelIdx < 4
-                          ? 'inset -2px 0 5px rgba(0,0,0,0.55), 1px 0 0 rgba(255,246,190,0.45)'
-                          : 'none',
-                    }}
                   >
-                    {/* Subtle velvet vertical sheen */}
+                    {/* Subtle cylindrical column sheen */}
                     <div
                       className="pointer-events-none absolute inset-0 opacity-20"
                       style={{
                         background:
-                          'linear-gradient(90deg, rgba(0,0,0,0.55) 0%, rgba(255,220,255,0.22) 48%, rgba(0,0,0,0.55) 100%)',
+                          'linear-gradient(90deg, rgba(0,0,0,0.45) 0%, rgba(216,180,254,0.16) 50%, rgba(0,0,0,0.45) 100%)',
                       }}
                     />
 
@@ -266,7 +212,7 @@ export const ReelGrid: React.FC<ReelGridProps> = ({
                         return (
                           <div
                             key={`${reelIdx}-${symIdx}`}
-                            className="flex items-center justify-center w-full p-1 sm:p-2 md:p-2.5 border-b border-amber-300/20"
+                            className="flex items-center justify-center w-full p-1 sm:p-2 md:p-2.5"
                             style={{ height: `${cellPct}%` }}
                           >
                             <div
@@ -295,22 +241,12 @@ export const ReelGrid: React.FC<ReelGridProps> = ({
                 );
               })}
 
-              {/* Crisp fixed horizontal row divider lines spanning all 5 reels */}
+              {/* Subtle horizontal violet grid lines spanning all 5 reels */}
               <div
-                className="pointer-events-none absolute inset-x-0 top-1/3 h-[1.5px] z-[8]"
-                style={{
-                  background:
-                    'linear-gradient(90deg, rgba(255,216,107,0.38) 0%, rgba(255,232,145,0.58) 50%, rgba(255,216,107,0.38) 100%)',
-                  boxShadow: '0 1px 2px rgba(0,0,0,0.65)',
-                }}
+                className="pointer-events-none absolute inset-x-0 top-1/3 h-[1px] z-[8] bg-violet-300/25"
               />
               <div
-                className="pointer-events-none absolute inset-x-0 top-2/3 h-[1.5px] z-[8]"
-                style={{
-                  background:
-                    'linear-gradient(90deg, rgba(255,216,107,0.38) 0%, rgba(255,232,145,0.58) 50%, rgba(255,216,107,0.38) 100%)',
-                  boxShadow: '0 1px 2px rgba(0,0,0,0.65)',
-                }}
+                className="pointer-events-none absolute inset-x-0 top-2/3 h-[1px] z-[8] bg-violet-300/25"
               />
 
               {/* Top & bottom cylindrical reel window shadows */}
@@ -318,23 +254,23 @@ export const ReelGrid: React.FC<ReelGridProps> = ({
                 className="pointer-events-none absolute inset-x-0 top-0 h-8 sm:h-11 z-10"
                 style={{
                   background:
-                    'linear-gradient(180deg, rgba(10,2,20,0.85) 0%, rgba(10,2,20,0.28) 55%, transparent 100%)',
+                    'linear-gradient(180deg, rgba(10,4,24,0.8) 0%, rgba(10,4,24,0.22) 55%, transparent 100%)',
                 }}
               />
               <div
                 className="pointer-events-none absolute inset-x-0 bottom-0 h-8 sm:h-11 z-10"
                 style={{
                   background:
-                    'linear-gradient(0deg, rgba(10,2,20,0.85) 0%, rgba(10,2,20,0.28) 55%, transparent 100%)',
+                    'linear-gradient(0deg, rgba(10,4,24,0.8) 0%, rgba(10,4,24,0.22) 55%, transparent 100%)',
                 }}
               />
 
-              {/* Subtle glass sheen across viewport */}
+              {/* Subtle glass reflection */}
               <div
-                className="pointer-events-none absolute inset-0 z-10 opacity-15"
+                className="pointer-events-none absolute inset-0 z-10 opacity-12"
                 style={{
                   background:
-                    'linear-gradient(115deg, rgba(255,255,255,0.45) 0%, transparent 28%, transparent 72%, rgba(255,235,175,0.18) 100%)',
+                    'linear-gradient(115deg, rgba(255,255,255,0.4) 0%, transparent 26%, transparent 74%, rgba(216,180,254,0.18) 100%)',
                 }}
               />
 
@@ -360,7 +296,6 @@ export const ReelGrid: React.FC<ReelGridProps> = ({
                     const winPts = buildPolylinePoints(line.rows, line.matchCount);
                     return (
                       <g key={line.id}>
-                        {/* Subtle full-width guide line when partial match */}
                         {line.matchCount < 5 && (
                           <polyline
                             points={fullPts}
@@ -372,7 +307,6 @@ export const ReelGrid: React.FC<ReelGridProps> = ({
                             opacity="0.32"
                           />
                         )}
-                        {/* Bright glowing outer aura across winning symbols */}
                         <polyline
                           points={winPts}
                           fill="none"
@@ -383,7 +317,6 @@ export const ReelGrid: React.FC<ReelGridProps> = ({
                           opacity="0.65"
                           filter="url(#payline-aura)"
                         />
-                        {/* Animated glowing main stroke */}
                         <polyline
                           points={winPts}
                           fill="none"
@@ -393,7 +326,6 @@ export const ReelGrid: React.FC<ReelGridProps> = ({
                           strokeLinecap="round"
                           className="payline-glow"
                         />
-                        {/* Hot white inner core */}
                         <polyline
                           points={winPts}
                           fill="none"
@@ -403,7 +335,6 @@ export const ReelGrid: React.FC<ReelGridProps> = ({
                           strokeLinecap="round"
                           opacity="0.95"
                         />
-                        {/* Glowing node markers at each winning symbol center */}
                         {line.rows.slice(0, line.matchCount).map((row, idx) => (
                           <circle
                             key={`${line.id}-${idx}`}
@@ -421,10 +352,10 @@ export const ReelGrid: React.FC<ReelGridProps> = ({
                 </svg>
               )}
 
-              {/* Exact per-line win breakdown so every Buncoin is transparent */}
+              {/* Exact per-line win breakdown */}
               {!isSpinning && winningLines.length > 0 && (
                 <div className="absolute inset-x-0 top-1.5 sm:top-2 flex justify-center z-30 px-2 pointer-events-none">
-                  <div className="pointer-events-auto flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 max-w-full rounded-lg bg-[#18052a]/88 border border-amber-300/45 px-2.5 py-1 text-[10px] sm:text-xs text-amber-50 shadow-[0_4px_14px_rgba(0,0,0,0.75)] backdrop-blur-xs">
+                  <div className="pointer-events-auto flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 max-w-full rounded-lg bg-[#110824]/90 border border-amber-300/45 px-2.5 py-1 text-[10px] sm:text-xs text-amber-50 shadow-[0_4px_14px_rgba(0,0,0,0.75)] backdrop-blur-xs">
                     {winningLines.slice(0, 4).map((wl) => (
                       <button
                         key={wl.lineId}
@@ -452,7 +383,7 @@ export const ReelGrid: React.FC<ReelGridProps> = ({
               )}
 
               {/* Celebratory Big Win / Jackpot floating banner */}
-              {lastWinBanner && !isSpinning && !coinOverlay && (
+              {lastWinBanner && !isSpinning && (
                 <div className="pointer-events-none absolute inset-x-0 bottom-3 sm:bottom-4 flex justify-center z-30 px-2">
                   <div
                     className="flex flex-col items-center rounded-xl border-2 border-[#ffe875] px-4 py-1.5 sm:px-6 sm:py-2 shadow-[0_8px_28px_rgba(0,0,0,0.9),0_0_25px_rgba(255,212,64,0.65)]"
@@ -473,14 +404,11 @@ export const ReelGrid: React.FC<ReelGridProps> = ({
                   </div>
                 </div>
               )}
-
-              {/* In-reel Kop of Munt 3D spinning coin overlay */}
-              {coinOverlay}
             </div>
           </div>
 
-          {/* Right numbered payline circles */}
-          <div className="flex flex-col justify-between py-1 sm:py-1.5 shrink-0">
+          {/* Right numbered payline circles (10-18) */}
+          <div className="flex flex-col justify-between py-1 sm:py-1.5 px-1 sm:px-1.5 rounded-lg bg-[#0b1019]/85 border border-slate-500/35 shrink-0">
             {RIGHT_INDICATORS.map((id) => renderIndicator(id, 'right'))}
           </div>
         </div>

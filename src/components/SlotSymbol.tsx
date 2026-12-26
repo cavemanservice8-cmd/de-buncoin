@@ -327,13 +327,23 @@ export const SlotSymbol: React.FC<SlotSymbolProps> = ({ symbol, className = 'w-f
 
     case 'dog':
       return (
-        <img
-          src="/assets/symbols/dog.png"
-          alt="Hondje"
-          draggable={false}
-          referrerPolicy="no-referrer"
-          className={`${className} object-contain select-none drop-shadow-[0_6px_8px_rgba(0,0,0,0.72)]`}
-        />
+        <div className={`${className} relative flex items-center justify-center`}>
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-1 rounded-full opacity-55"
+            style={{
+              background:
+                'radial-gradient(circle, rgba(251,191,36,0.42) 0%, rgba(245,158,11,0.14) 55%, transparent 75%)',
+            }}
+          />
+          <img
+            src="/assets/symbols/dog.png"
+            alt="Hondje"
+            draggable={false}
+            referrerPolicy="no-referrer"
+            className="relative w-full h-full object-contain select-none drop-shadow-[0_5px_8px_rgba(0,0,0,0.78)]"
+          />
+        </div>
       );
 
     case 'bar':
