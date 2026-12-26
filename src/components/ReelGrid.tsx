@@ -23,6 +23,7 @@ interface ReelGridProps {
   isCelebrating: boolean;
   isSpinning: boolean;
   lastWinBanner: { amount: number; label: string } | null;
+  coinOverlay?: React.ReactNode;
 }
 
 export const ReelGrid: React.FC<ReelGridProps> = ({
@@ -31,6 +32,7 @@ export const ReelGrid: React.FC<ReelGridProps> = ({
   isCelebrating,
   isSpinning,
   lastWinBanner,
+  coinOverlay,
 }) => {
   const [hoveredLineId, setHoveredLineId] = useState<number | null>(null);
 
@@ -206,7 +208,7 @@ export const ReelGrid: React.FC<ReelGridProps> = ({
             }}
           >
             <div
-              className="relative grid grid-cols-5 h-[clamp(155px,33vh,325px)] rounded-md sm:rounded-lg overflow-hidden"
+              className="relative grid grid-cols-5 h-[clamp(145px,30vh,295px)] rounded-md sm:rounded-lg overflow-hidden"
               style={{
                 background:
                   'linear-gradient(180deg, #1b052e 0%, #310e54 18%, #3c1263 50%, #2d0b4e 82%, #180428 100%)',
@@ -450,7 +452,7 @@ export const ReelGrid: React.FC<ReelGridProps> = ({
               )}
 
               {/* Celebratory Big Win / Jackpot floating banner */}
-              {lastWinBanner && !isSpinning && (
+              {lastWinBanner && !isSpinning && !coinOverlay && (
                 <div className="pointer-events-none absolute inset-x-0 bottom-3 sm:bottom-4 flex justify-center z-30 px-2">
                   <div
                     className="flex flex-col items-center rounded-xl border-2 border-[#ffe875] px-4 py-1.5 sm:px-6 sm:py-2 shadow-[0_8px_28px_rgba(0,0,0,0.9),0_0_25px_rgba(255,212,64,0.65)]"
@@ -471,6 +473,9 @@ export const ReelGrid: React.FC<ReelGridProps> = ({
                   </div>
                 </div>
               )}
+
+              {/* In-reel Kop of Munt 3D spinning coin overlay */}
+              {coinOverlay}
             </div>
           </div>
 

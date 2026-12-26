@@ -179,7 +179,7 @@ export const InfoModal: React.FC<InfoModalProps> = ({ open, currentBet, onClose 
 
           {/* Responsible free-to-play note */}
           <p className="mt-4 pt-3 border-t border-amber-200/15 text-[11px] sm:text-xs text-amber-100/65 leading-relaxed">
-            Dit spel gebruikt uitsluitend virtuele Buncoin die lokaal in je browser worden bewaard. Er kan geen echt geld worden ingezet of gewonnen.
+            <strong className="text-amber-300">Kop of Munt bonus:</strong> Na een winnende draai lichten de knoppen Kop (hond) en Munt (1) willekeurig (50% kans) groen op. Verdubbel je rondewinst in het vak Gokken of klik op Neem winst om veilig bij je Saldo te zetten. Dit spel gebruikt uitsluitend virtuele Buncoin die lokaal in je browser worden bewaard. Er kan geen echt geld worden ingezet of gewonnen.
           </p>
         </div>
 

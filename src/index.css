@@ -392,6 +392,163 @@ body,
   animation: dog-mouth-cavity 0.92s ease-in-out infinite;
 }
 
+/* 3D Buncoin toss & flip animations */
+.coin-stage {
+  perspective: 1100px;
+}
+
+.coin-3d {
+  position: relative;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.coin-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.coin-face-back {
+  transform: rotateY(180deg);
+}
+
+@keyframes coin-flip-to-kop {
+  0% {
+    transform: rotateY(0deg) scale(1);
+  }
+  25% {
+    transform: rotateY(540deg) scale(1.16) translateY(-14px);
+  }
+  55% {
+    transform: rotateY(1170deg) scale(1.14) translateY(-10px);
+  }
+  82% {
+    transform: rotateY(1620deg) scale(1.05) translateY(-2px);
+  }
+  100% {
+    transform: rotateY(1800deg) scale(1) translateY(0px);
+  }
+}
+
+@keyframes coin-flip-to-munt {
+  0% {
+    transform: rotateY(0deg) scale(1);
+  }
+  25% {
+    transform: rotateY(540deg) scale(1.16) translateY(-14px);
+  }
+  55% {
+    transform: rotateY(1170deg) scale(1.14) translateY(-10px);
+  }
+  82% {
+    transform: rotateY(1710deg) scale(1.05) translateY(-2px);
+  }
+  100% {
+    transform: rotateY(1980deg) scale(1) translateY(0px);
+  }
+}
+
+@keyframes coin-flip-from-munt-to-kop {
+  0% {
+    transform: rotateY(180deg) scale(1);
+  }
+  25% {
+    transform: rotateY(720deg) scale(1.16) translateY(-14px);
+  }
+  55% {
+    transform: rotateY(1350deg) scale(1.14) translateY(-10px);
+  }
+  82% {
+    transform: rotateY(1890deg) scale(1.05) translateY(-2px);
+  }
+  100% {
+    transform: rotateY(2160deg) scale(1) translateY(0px);
+  }
+}
+
+@keyframes coin-flip-from-munt-to-munt {
+  0% {
+    transform: rotateY(180deg) scale(1);
+  }
+  25% {
+    transform: rotateY(720deg) scale(1.16) translateY(-14px);
+  }
+  55% {
+    transform: rotateY(1350deg) scale(1.14) translateY(-10px);
+  }
+  82% {
+    transform: rotateY(1800deg) scale(1.05) translateY(-2px);
+  }
+  100% {
+    transform: rotateY(1980deg) scale(1) translateY(0px);
+  }
+}
+
+@keyframes coin-idle-shimmer {
+  0%, 100% {
+    filter: drop-shadow(0 0 18px rgba(255, 214, 70, 0.45)) drop-shadow(0 12px 18px rgba(0, 0, 0, 0.7));
+  }
+  50% {
+    filter: drop-shadow(0 0 28px rgba(255, 232, 120, 0.75)) drop-shadow(0 12px 20px rgba(0, 0, 0, 0.75));
+  }
+}
+
+.coin-idle-glow {
+  animation: coin-idle-shimmer 2.2s ease-in-out infinite;
+}
+
+.coin-anim-k-k {
+  animation: coin-flip-to-kop 1.45s cubic-bezier(0.22, 0.85, 0.3, 1) forwards;
+}
+
+.coin-anim-k-m {
+  animation: coin-flip-to-munt 1.45s cubic-bezier(0.22, 0.85, 0.3, 1) forwards;
+}
+
+.coin-anim-m-k {
+  animation: coin-flip-from-munt-to-kop 1.45s cubic-bezier(0.22, 0.85, 0.3, 1) forwards;
+}
+
+.coin-anim-m-m {
+  animation: coin-flip-from-munt-to-munt 1.45s cubic-bezier(0.22, 0.85, 0.3, 1) forwards;
+}
+
+@keyframes bonus-modal-enter {
+  0% {
+    opacity: 0;
+    transform: scale(0.92) translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0px);
+  }
+}
+
+.bonus-modal-enter {
+  animation: bonus-modal-enter 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes coin-green-glow {
+  0%, 100% {
+    box-shadow:
+      0 0 0 4px #4ade80,
+      0 0 14px rgba(74, 222, 128, 0.75),
+      0 4px 10px rgba(0, 0, 0, 0.55);
+  }
+  50% {
+    box-shadow:
+      0 0 0 5px #86efac,
+      0 0 24px rgba(74, 222, 128, 1),
+      0 4px 12px rgba(0, 0, 0, 0.6);
+  }
+}
+
+.coin-btn-active {
+  animation: coin-green-glow 1.15s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .marquee-bulb-a,
   .marquee-bulb-b,
@@ -402,7 +559,10 @@ body,
   .special-win-banner,
   .dog-speaking-bounce,
   .dog-jaw-talking,
-  .dog-mouth-talking {
+  .dog-mouth-talking,
+  .coin-idle-glow,
+  .bonus-modal-enter,
+  .coin-btn-active {
     animation: none !important;
   }
 }

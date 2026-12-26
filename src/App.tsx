@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Info, Volume2, VolumeX } from 'lucide-react';
 import { CelebrationCanvas } from './components/CelebrationCanvas';
-import { ControlDeck } from './components/ControlDeck';
+import { CoinFlipBonus, type CoinFlipPhase } from './components/CoinFlipBonus';
+import { type CoinSide, ControlDeck } from './components/ControlDeck';
 import { InfoModal } from './components/InfoModal';
 import { MarqueeHeader } from './components/MarqueeHeader';
 import { PullLever } from './components/PullLever';
@@ -98,6 +99,14 @@ export default function App() {
   const [showSpecialWinBanner, setShowSpecialWinBanner] = useState(false);
   const [isDogSpeaking, setIsDogSpeaking] = useState(false);
   const [infoOpen, setInfoOpen] = useState(false);
+  const [gambleAmount, setGambleAmount] = useState(0);
+  const [coinFlipPhase, setCoinFlipPhase] = useState<CoinFlipPhase>('idle');
+  const [coinVisibleSide, setCoinVisibleSide] = useState<CoinSide>('kop');
+  const [coinFlipAnimClass, setCoinFlipAnimClass] = useState('');
+  const [coinFlipKey, setCoinFlipKey] = useState(0);
+  const [selectedCoinSide, setSelectedCoinSide] = useState<CoinSide | null>(null);
+  const [lastCoinOutcome, setLastCoinOutcome] = useState<CoinSide | null>(null);
+  const [bonusPending, setBonusPending] = useState(false);
 
   const currentGridRef = useRef<SymbolId[][]>(cloneInitialGrid());
   const pendingTargetRef = useRef<SymbolId[][] | null>(null);
@@ -105,15 +114,33 @@ export default function App() {
   const spinTimeoutsRef = useRef<number[]>([]);
   const autoTimeoutRef = useRef<number | null>(null);
   const celebrateTimeoutRef = useRef<number | null>(null);
+  const bonusOpenTimeoutRef = useRef<number | null>(null);
+  const coinTimersRef = useRef<number[]>([]);
   const tickIntervalRef = useRef<number | null>(null);
   const stopSpeechRef = useRef<(() => void) | null>(null);
   const spinSettledRef = useRef<boolean[]>([true, true, true, true, true]);
   const balanceRef = useRef<number>(balance);
   const autoSpinRef = useRef<boolean>(isAutoSpin);
   const isSpinningRef = useRef<boolean>(isSpinning);
+  const bonusActiveRef = useRef<boolean>(false);
+  const gambleAmountRef = useRef<number>(0);
+  const coinPhaseRef = useRef<CoinFlipPhase>('idle');
+  const coinVisibleRef = useRef<CoinSide>('kop');
   const mutedRef = useRef<boolean>(muted);
 
   const bet = BET_STEPS[betIndex];
+
+  useEffect(() => {
+    gambleAmountRef.current = gambleAmount;
+  }, [gambleAmount]);
+
+  useEffect(() => {
+    coinPhaseRef.current = coinFlipPhase;
+  }, [coinFlipPhase]);
+
+  useEffect(() => {
+    coinVisibleRef.current = coinVisibleSide;
+  }, [coinVisibleSide]);
 
   useEffect(() => {
     balanceRef.current = balance;
@@ -167,18 +194,38 @@ export default function App() {
     }
   }, []);
 
+  const clearCoinTimers = useCallback(() => {
+    coinTimersRef.current.forEach((t) => window.clearTimeout(t));
+    coinTimersRef.current = [];
+  }, []);
+
   // Cleanup on unmount
   useEffect(() => {
     return () => {
       clearSpinTimers();
+      clearCoinTimers();
       if (stopSpeechRef.current) {
         stopSpeechRef.current();
         stopSpeechRef.current = null;
       }
       if (autoTimeoutRef.current !== null) window.clearTimeout(autoTimeoutRef.current);
       if (celebrateTimeoutRef.current !== null) window.clearTimeout(celebrateTimeoutRef.current);
+      if (bonusOpenTimeoutRef.current !== null) window.clearTimeout(bonusOpenTimeoutRef.current);
     };
-  }, [clearSpinTimers]);
+  }, [clearCoinTimers, clearSpinTimers]);
+
+  const triggerSpecialWinCelebration = useCallback((amount: number) => {
+    if (amount < 20) return;
+    if (stopSpeechRef.current) {
+      stopSpeechRef.current();
+    }
+    setShowSpecialWinBanner(true);
+    setIsDogSpeaking(true);
+    stopSpeechRef.current = speakDogWinPhrase(mutedRef.current, () => {
+      setIsDogSpeaking(false);
+      stopSpeechRef.current = null;
+    });
+  }, []);
 
   const finishSpin = useCallback(
     (targetGrid: SymbolId[][], wager: number) => {
@@ -197,46 +244,80 @@ export default function App() {
       if (totalWin > 0) {
         setWinningLines(lines);
         setLastWin(totalWin);
-        setBalance((prev) => Math.round(prev) + totalWin);
-        const triggersSpecialWin = totalWin >= 20;
-        setShowSpecialWinBanner(triggersSpecialWin);
-
         const big = isJackpotHit || totalWin >= wager * 10;
-        setIsBigWin(big);
-        setIsCelebrating(true);
+        const triggersCoinBonus = Math.random() < 0.5;
 
-        if (isJackpotHit) {
-          setLastWinBanner({ amount: totalWin, label: 'GROTE WINST!' });
-          casinoAudio.playBigWin();
-        } else if (big) {
-          setLastWinBanner({ amount: totalWin, label: 'MEGA WINST!' });
-          casinoAudio.playBigWin();
-        } else if (totalWin >= wager * 3) {
-          setLastWinBanner({ amount: totalWin, label: 'MOOIE WINST!' });
-          casinoAudio.playSmallWin();
-        } else {
-          setLastWinBanner(null);
-          casinoAudio.playSmallWin();
-        }
-
-        if (triggersSpecialWin) {
-          if (stopSpeechRef.current) {
-            stopSpeechRef.current();
+        if (triggersCoinBonus) {
+          // Hold payout in Gokken until player picks Kop/Munt or Neem winst
+          bonusActiveRef.current = true;
+          setBonusPending(true);
+          setGambleAmount(totalWin);
+          gambleAmountRef.current = totalWin;
+          setIsBigWin(big);
+          setIsCelebrating(true);
+          setShowSpecialWinBanner(false);
+          setLastWinBanner({ amount: totalWin, label: 'KOP OF MUNT!' });
+          if (big) {
+            casinoAudio.playBigWin();
+          } else {
+            casinoAudio.playSmallWin();
           }
-          setIsDogSpeaking(true);
-          stopSpeechRef.current = speakDogWinPhrase(mutedRef.current, () => {
-            setIsDogSpeaking(false);
-            stopSpeechRef.current = null;
-          });
-        }
 
-        if (celebrateTimeoutRef.current !== null) {
-          window.clearTimeout(celebrateTimeoutRef.current);
+          if (celebrateTimeoutRef.current !== null) {
+            window.clearTimeout(celebrateTimeoutRef.current);
+            celebrateTimeoutRef.current = null;
+          }
+          if (bonusOpenTimeoutRef.current !== null) {
+            window.clearTimeout(bonusOpenTimeoutRef.current);
+          }
+          bonusOpenTimeoutRef.current = window.setTimeout(() => {
+            bonusOpenTimeoutRef.current = null;
+            setCoinVisibleSide('kop');
+            coinVisibleRef.current = 'kop';
+            setCoinFlipAnimClass('');
+            setSelectedCoinSide(null);
+            setLastCoinOutcome(null);
+            setCoinFlipKey((k) => k + 1);
+            setCoinFlipPhase('choosing');
+            coinPhaseRef.current = 'choosing';
+          }, 680);
+        } else {
+          // Normal immediate payout
+          setBalance((prev) => Math.round(prev) + totalWin);
+          setGambleAmount(0);
+          gambleAmountRef.current = 0;
+          const triggersSpecialWin = totalWin >= 20;
+          setShowSpecialWinBanner(triggersSpecialWin);
+
+          setIsBigWin(big);
+          setIsCelebrating(true);
+
+          if (isJackpotHit) {
+            setLastWinBanner({ amount: totalWin, label: 'GROTE WINST!' });
+            casinoAudio.playBigWin();
+          } else if (big) {
+            setLastWinBanner({ amount: totalWin, label: 'MEGA WINST!' });
+            casinoAudio.playBigWin();
+          } else if (totalWin >= wager * 3) {
+            setLastWinBanner({ amount: totalWin, label: 'MOOIE WINST!' });
+            casinoAudio.playSmallWin();
+          } else {
+            setLastWinBanner(null);
+            casinoAudio.playSmallWin();
+          }
+
+          if (triggersSpecialWin) {
+            triggerSpecialWinCelebration(totalWin);
+          }
+
+          if (celebrateTimeoutRef.current !== null) {
+            window.clearTimeout(celebrateTimeoutRef.current);
+          }
+          celebrateTimeoutRef.current = window.setTimeout(() => {
+            setIsCelebrating(false);
+            setLastWinBanner(null);
+          }, big ? 3600 : 2100);
         }
-        celebrateTimeoutRef.current = window.setTimeout(() => {
-          setIsCelebrating(false);
-          setLastWinBanner(null);
-        }, big ? 3600 : 2100);
       } else {
         setWinningLines([]);
         setLastWin(0);
@@ -245,12 +326,137 @@ export default function App() {
         setShowSpecialWinBanner(false);
       }
     },
-    [clearSpinTimers],
+    [clearSpinTimers, triggerSpecialWinCelebration],
+  );
+
+  const handleTakeWin = useCallback(() => {
+    const phase = coinPhaseRef.current;
+    const amount = gambleAmountRef.current;
+    if (amount <= 0 || phase === 'flipping' || phase === 'lost') return;
+
+    if (bonusOpenTimeoutRef.current !== null) {
+      window.clearTimeout(bonusOpenTimeoutRef.current);
+      bonusOpenTimeoutRef.current = null;
+    }
+    clearCoinTimers();
+    casinoAudio.playCollect();
+
+    bonusActiveRef.current = false;
+    coinPhaseRef.current = 'idle';
+    setCoinFlipPhase('idle');
+    setCoinFlipAnimClass('');
+    setSelectedCoinSide(null);
+    setBonusPending(false);
+    setGambleAmount(0);
+    gambleAmountRef.current = 0;
+
+    const safeAmount = Math.round(amount);
+    setBalance((prev) => Math.round(prev) + safeAmount);
+    setLastWin(safeAmount);
+
+    const big = safeAmount >= activeBetRef.current * 10 || safeAmount >= 20;
+    setIsBigWin(big);
+    setIsCelebrating(true);
+    setLastWinBanner({ amount: safeAmount, label: 'WINST OPGEHAALD!' });
+
+    if (safeAmount >= 20) {
+      triggerSpecialWinCelebration(safeAmount);
+    }
+
+    if (celebrateTimeoutRef.current !== null) {
+      window.clearTimeout(celebrateTimeoutRef.current);
+    }
+    celebrateTimeoutRef.current = window.setTimeout(() => {
+      setIsCelebrating(false);
+      setLastWinBanner(null);
+    }, big ? 3200 : 1900);
+  }, [clearCoinTimers, triggerSpecialWinCelebration]);
+
+  const handlePickCoin = useCallback(
+    (guess: CoinSide) => {
+      const phase = coinPhaseRef.current;
+      if (phase !== 'choosing' && phase !== 'won') return;
+      if (gambleAmountRef.current <= 0) return;
+
+      casinoAudio.playButtonClick();
+      clearCoinTimers();
+
+      const outcome: CoinSide = Math.random() < 0.5 ? 'kop' : 'munt';
+      const startSide = coinVisibleRef.current;
+      const animClass =
+        startSide === 'kop'
+          ? outcome === 'kop'
+            ? 'coin-anim-k-k'
+            : 'coin-anim-k-m'
+          : outcome === 'kop'
+            ? 'coin-anim-m-k'
+            : 'coin-anim-m-m';
+
+      setSelectedCoinSide(guess);
+      setCoinFlipPhase('flipping');
+      coinPhaseRef.current = 'flipping';
+      setCoinFlipAnimClass(animClass);
+      setCoinFlipKey((k) => k + 1);
+
+      const tickTimes = [80, 210, 360, 520, 700, 900, 1120];
+      tickTimes.forEach((delay, idx) => {
+        const tid = window.setTimeout(() => {
+          casinoAudio.playCoinFlipTick(idx);
+        }, delay);
+        coinTimersRef.current.push(tid);
+      });
+
+      const resolveTimer = window.setTimeout(() => {
+        setCoinVisibleSide(outcome);
+        coinVisibleRef.current = outcome;
+        setLastCoinOutcome(outcome);
+        setCoinFlipAnimClass('');
+
+        if (guess === outcome) {
+          const doubled = Math.round(gambleAmountRef.current * 2);
+          setGambleAmount(doubled);
+          gambleAmountRef.current = doubled;
+          setLastWin(doubled);
+          setCoinFlipPhase('won');
+          coinPhaseRef.current = 'won';
+          casinoAudio.playCoinWin();
+        } else {
+          setGambleAmount(0);
+          gambleAmountRef.current = 0;
+          setLastWin(0);
+          setCoinFlipPhase('lost');
+          coinPhaseRef.current = 'lost';
+          casinoAudio.playCoinLose();
+
+          const closeTimer = window.setTimeout(() => {
+            if (celebrateTimeoutRef.current !== null) {
+              window.clearTimeout(celebrateTimeoutRef.current);
+              celebrateTimeoutRef.current = null;
+            }
+            bonusActiveRef.current = false;
+            coinPhaseRef.current = 'idle';
+            setCoinFlipPhase('idle');
+            setSelectedCoinSide(null);
+            setLastCoinOutcome(null);
+            setBonusPending(false);
+            setWinningLines([]);
+            setIsCelebrating(false);
+            setIsBigWin(false);
+            setLastWinBanner(null);
+            setShowSpecialWinBanner(false);
+          }, 1650);
+          coinTimersRef.current.push(closeTimer);
+        }
+      }, 1450);
+
+      coinTimersRef.current.push(resolveTimer);
+    },
+    [clearCoinTimers],
   );
 
   const startSpin = useCallback(
     (viaLever = false) => {
-      if (isSpinningRef.current || infoOpen) return;
+      if (isSpinningRef.current || infoOpen || bonusActiveRef.current) return;
 
       const wager = BET_STEPS[betIndex];
       if (balanceRef.current < wager) {
@@ -393,9 +599,17 @@ export default function App() {
     finishSpin(targetGrid, wager);
   }, [clearSpinTimers, finishSpin]);
 
-  // Automatic spin loop scheduler
+  // Automatic spin loop scheduler (paused while bonus or info modal is active)
   useEffect(() => {
-    if (!isAutoSpin || isSpinning || infoOpen) return;
+    if (
+      !isAutoSpin ||
+      isSpinning ||
+      infoOpen ||
+      bonusPending ||
+      coinFlipPhase !== 'idle'
+    ) {
+      return;
+    }
 
     if (balance < bet) {
       setIsAutoSpin(false);
@@ -413,7 +627,7 @@ export default function App() {
         autoTimeoutRef.current = null;
       }
     };
-  }, [balance, bet, infoOpen, isAutoSpin, isBigWin, isCelebrating, isSpinning, startSpin]);
+  }, [balance, bet, bonusPending, coinFlipPhase, infoOpen, isAutoSpin, isBigWin, isCelebrating, isSpinning, startSpin]);
 
   // Spacebar shortcut to spin or slam-stop
   useEffect(() => {
@@ -422,6 +636,7 @@ export default function App() {
         if (e.key === 'Escape') setInfoOpen(false);
         return;
       }
+      if (bonusPending || coinFlipPhase !== 'idle') return;
       if (e.code === 'Space') {
         e.preventDefault();
         if (isSpinningRef.current) {
@@ -433,7 +648,7 @@ export default function App() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [handleStop, infoOpen, startSpin]);
+  }, [bonusPending, coinFlipPhase, handleStop, infoOpen, startSpin]);
 
   const handleDecreaseBet = () => {
     casinoAudio.playButtonClick();
@@ -507,15 +722,36 @@ export default function App() {
               isCelebrating={isCelebrating}
               isSpinning={isSpinning}
               lastWinBanner={lastWinBanner}
+              coinOverlay={
+                coinFlipPhase !== 'idle' ? (
+                  <CoinFlipBonus
+                    phase={coinFlipPhase}
+                    gambleAmount={gambleAmount}
+                    visibleSide={coinVisibleSide}
+                    flipAnimClass={coinFlipAnimClass}
+                    flipKey={coinFlipKey}
+                    lastOutcome={lastCoinOutcome}
+                  />
+                ) : undefined
+              }
             />
             <ControlDeck
               balance={balance}
               bet={bet}
               lastWin={lastWin}
+              gambleAmount={gambleAmount}
+              isGambleActive={
+                coinFlipPhase === 'choosing' ||
+                coinFlipPhase === 'flipping' ||
+                coinFlipPhase === 'won'
+              }
+              isCoinFlipping={coinFlipPhase === 'flipping'}
+              selectedCoinSide={selectedCoinSide}
               isSpinning={isSpinning}
+              isBonusPending={bonusPending}
               isAutoSpin={isAutoSpin}
-              canDecreaseBet={betIndex > 0}
-              canIncreaseBet={betIndex < BET_STEPS.length - 1}
+              canDecreaseBet={betIndex > 0 && !bonusPending}
+              canIncreaseBet={betIndex < BET_STEPS.length - 1 && !bonusPending}
               onSpin={() => startSpin(false)}
               onStop={handleStop}
               onDecreaseBet={handleDecreaseBet}
@@ -523,12 +759,14 @@ export default function App() {
               onMaxBet={handleMaxBet}
               onToggleAuto={handleToggleAuto}
               onTopUp={handleTopUp}
+              onPickCoin={handlePickCoin}
+              onTakeWin={handleTakeWin}
             />
           </div>
 
           <PullLever
             pulled={leverPulled}
-            disabled={isSpinning}
+            disabled={isSpinning || bonusPending}
             onPull={() => startSpin(true)}
           />
         </div>

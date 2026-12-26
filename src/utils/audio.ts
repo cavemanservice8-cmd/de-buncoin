@@ -141,6 +141,35 @@ class CasinoAudioEngine {
     this.playTone(659.25, 0.13, 'sine', 0.24, 0.07);
     this.playTone(880, 0.2, 'triangle', 0.26, 0.14);
   }
+
+  public playCoinFlipTick(pitchBoost = 0) {
+    const freq = 1450 + pitchBoost * 110 + Math.random() * 140;
+    this.playTone(freq, 0.055, 'sine', 0.16, 0, freq * 1.18);
+    this.playTone(freq * 0.5, 0.04, 'triangle', 0.08, 0);
+  }
+
+  public playCoinWin() {
+    const notes = [587.33, 739.99, 880, 1174.66];
+    notes.forEach((n, i) => {
+      this.playTone(n, 0.22, 'triangle', 0.3, i * 0.07);
+      this.playTone(n * 2, 0.14, 'sine', 0.14, i * 0.07);
+    });
+    for (let i = 0; i < 6; i++) {
+      this.playTone(1950 + i * 210, 0.09, 'sine', 0.11, 0.16 + i * 0.055);
+    }
+  }
+
+  public playCoinLose() {
+    this.playTone(392, 0.18, 'triangle', 0.26, 0, 311.13);
+    this.playTone(311.13, 0.22, 'triangle', 0.26, 0.16, 220);
+    this.playTone(207.65, 0.36, 'sawtooth', 0.15, 0.34, 155.56);
+  }
+
+  public playCollect() {
+    this.playTone(783.99, 0.09, 'triangle', 0.26, 0);
+    this.playTone(1046.5, 0.14, 'triangle', 0.28, 0.065);
+    this.playTone(1567.98, 0.22, 'sine', 0.16, 0.12);
+  }
 }
 
 export const casinoAudio = new CasinoAudioEngine();
