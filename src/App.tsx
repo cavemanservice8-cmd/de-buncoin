@@ -955,7 +955,7 @@ export default function App() {
   const effectiveVolumePct = muted ? 0 : Math.round(volume * 100);
 
   return (
-    <div className="relative h-dvh w-screen overflow-hidden flex flex-col items-center justify-center px-2 sm:px-5 py-1 sm:py-1.5">
+    <div className="relative min-h-dvh w-full overflow-x-hidden flex flex-col items-center justify-center px-2 sm:px-5 pt-4 pb-2 sm:py-3">
       <TheaterBackground />
       <CelebrationCanvas active={isCelebrating} isBigWin={isBigWin} />
 

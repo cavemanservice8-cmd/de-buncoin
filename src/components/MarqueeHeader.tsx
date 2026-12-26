@@ -193,9 +193,9 @@ export const MarqueeHeader: React.FC<MarqueeHeaderProps> = ({
         </div>
       )}
 
-      {/* Dog mascot with enlarged golden halo glow perched snugly above DE BUNCOIN without shifting layout */}
-      <div className="relative z-30 h-[82px] sm:h-[98px] md:h-[120px] lg:h-[130px] w-full flex items-end justify-center pointer-events-none">
-        <div className="relative -mb-[24px] sm:-mb-[29px] md:-mb-[34px] lg:-mb-[36px] flex items-center justify-center">
+      {/* Dog mascot with enlarged golden halo glow perched higher above DE BUNCOIN */}
+      <div className="relative z-30 h-[92px] sm:h-[112px] md:h-[138px] lg:h-[148px] w-full flex items-end justify-center pointer-events-none">
+        <div className="relative -mb-[6px] sm:-mb-[8px] md:-mb-[10px] lg:-mb-[10px] flex items-center justify-center">
           <span
             aria-hidden="true"
             className="pointer-events-none absolute -inset-2 sm:-inset-3 rounded-full"
