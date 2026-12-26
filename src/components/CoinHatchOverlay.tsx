@@ -116,14 +116,14 @@ export const CoinHatchOverlay: React.FC<CoinHatchOverlayProps> = ({
       coinsRef.current.push({
         x: slotLeft + Math.random() * slotWidth,
         y: slotY,
-        vx: spreadFactor * 260 + (Math.random() - 0.5) * 80,
-        vy: -115 - Math.random() * 125,
+        vx: spreadFactor * 185 + (Math.random() - 0.5) * 55,
+        vy: -80 - Math.random() * 85,
         baseSize: Math.max(26, Math.min(44, w * 0.058)),
-        scale: 0.52,
+        scale: 0.56,
         rot: Math.random() * Math.PI * 2,
-        rotSpeed: (Math.random() - 0.5) * 8,
+        rotSpeed: (Math.random() - 0.5) * 4.8,
         flipPhase: Math.random() * Math.PI,
-        flipSpeed: 7 + Math.random() * 8,
+        flipSpeed: 4.5 + Math.random() * 5,
         bounced: false,
         kind: Math.random() < 0.5 ? 'kop' : 'munt',
       });
@@ -138,9 +138,9 @@ export const CoinHatchOverlay: React.FC<CoinHatchOverlayProps> = ({
 
       if (stageRef.current === 'spewing') {
         spawnAccumulator += dt;
-        // Pour ~36 coins per second across the wide slot mouth
-        while (spawnAccumulator >= 0.028) {
-          spawnAccumulator -= 0.028;
+        // Pour ~21 coins per second at an unhurried, visible pace
+        while (spawnAccumulator >= 0.048) {
+          spawnAccumulator -= 0.048;
           spawnCoin(w, h);
         }
       }
@@ -149,12 +149,12 @@ export const CoinHatchOverlay: React.FC<CoinHatchOverlayProps> = ({
       const alive: FlyingCoin[] = [];
 
       for (const coin of coinsRef.current) {
-        coin.vy += 640 * dt;
+        coin.vy += 380 * dt;
         coin.x += coin.vx * dt;
         coin.y += coin.vy * dt;
         coin.rot += coin.rotSpeed * dt;
         coin.flipPhase += coin.flipSpeed * dt;
-        coin.scale = Math.min(1.08, coin.scale + dt * 1.45);
+        coin.scale = Math.min(1.08, coin.scale + dt * 0.9);
 
         const drawSize = coin.baseSize * coin.scale;
         if (!coin.bounced && coin.y >= h - drawSize * 0.35 && coin.vy > 0) {

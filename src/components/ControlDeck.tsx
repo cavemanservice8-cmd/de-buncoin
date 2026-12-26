@@ -94,58 +94,58 @@ export const ControlDeck: React.FC<ControlDeckProps> = ({
   return (
     <section
       aria-label="Bedieningspaneel"
-      className="cabinet-console-surface relative w-full rounded-b-[18px] sm:rounded-b-[24px] border-x border-b border-slate-300/35 border-t border-t-slate-400/40 px-2.5 sm:px-5 md:px-6 pt-2.5 sm:pt-3 pb-2.5 sm:pb-3.5 shadow-[0_22px_44px_rgba(0,0,0,0.88)]"
+      className="cabinet-console-surface relative w-full rounded-b-[18px] sm:rounded-b-[24px] border-x border-b border-slate-300/35 border-t border-t-slate-400/40 px-3 sm:px-6 md:px-7 pt-2.5 sm:pt-3.5 pb-3 sm:pb-4 shadow-[0_22px_44px_rgba(0,0,0,0.88)]"
     >
       {/* TOP ROW: 3 sleek dark digital LED displays with yellow digits & uppercase labels */}
-      <div className="grid grid-cols-3 gap-2 sm:gap-8 md:gap-12 mb-2.5 sm:mb-3.5">
+      <div className="grid grid-cols-3 gap-2.5 sm:gap-8 md:gap-12 mb-3 sm:mb-4">
         {/* Left: GOKKEN */}
         <div className="flex flex-col items-center">
-          <div className="led-screen w-full max-w-[205px] rounded-md sm:rounded-lg px-2 py-1 sm:py-1.5 border border-slate-600/65 text-center overflow-hidden">
+          <div className="led-screen w-full max-w-[245px] rounded-md sm:rounded-lg px-2.5 py-1.5 sm:py-2 border border-slate-600/65 text-center overflow-hidden">
             <span
-              className={`text-xs sm:text-sm md:text-[15px] font-bold whitespace-nowrap block leading-none tabular-nums ${
+              className={`text-xs sm:text-base md:text-[17px] font-bold whitespace-nowrap block leading-none tabular-nums ${
                 gambleAmount > 0 ? 'led-digits led-digits-win' : 'led-digits'
               }`}
             >
               {formatPoints(gambleAmount, false)} Bc
             </span>
           </div>
-          <span className="mt-1 text-[10px] sm:text-[11px] font-bold tracking-[0.1em] uppercase text-slate-200 leading-none">
+          <span className="mt-1 text-[10px] sm:text-xs font-bold tracking-[0.1em] uppercase text-slate-200 leading-none">
             GOKKEN
           </span>
         </div>
 
         {/* Middle: WINST */}
         <div className="flex flex-col items-center">
-          <div className="led-screen w-full max-w-[205px] rounded-md sm:rounded-lg px-2 py-1 sm:py-1.5 border border-slate-600/65 text-center overflow-hidden">
+          <div className="led-screen w-full max-w-[245px] rounded-md sm:rounded-lg px-2.5 py-1.5 sm:py-2 border border-slate-600/65 text-center overflow-hidden">
             <span
-              className={`text-xs sm:text-sm md:text-[15px] font-bold whitespace-nowrap block leading-none tabular-nums ${
+              className={`text-xs sm:text-base md:text-[17px] font-bold whitespace-nowrap block leading-none tabular-nums ${
                 lastWin > 0 ? 'led-digits led-digits-win' : 'led-digits'
               }`}
             >
               {formatPoints(lastWin, false)} Bc
             </span>
           </div>
-          <span className="mt-1 text-[10px] sm:text-[11px] font-bold tracking-[0.1em] uppercase text-slate-200 leading-none">
+          <span className="mt-1 text-[10px] sm:text-xs font-bold tracking-[0.1em] uppercase text-slate-200 leading-none">
             WINST
           </span>
         </div>
 
         {/* Right: SALDO */}
         <div className="flex flex-col items-center">
-          <div className="led-screen w-full max-w-[205px] rounded-md sm:rounded-lg px-2 py-1 sm:py-1.5 border border-slate-600/65 text-center overflow-hidden">
-            <span className="led-digits text-xs sm:text-sm md:text-[15px] font-bold whitespace-nowrap block leading-none tabular-nums">
+          <div className="led-screen w-full max-w-[245px] rounded-md sm:rounded-lg px-2.5 py-1.5 sm:py-2 border border-slate-600/65 text-center overflow-hidden">
+            <span className="led-digits text-xs sm:text-base md:text-[17px] font-bold whitespace-nowrap block leading-none tabular-nums">
               {formatPoints(balance, false)} Bc
             </span>
           </div>
           <div className="mt-1 flex items-center gap-1.5 leading-none">
-            <span className="text-[10px] sm:text-[11px] font-bold tracking-[0.1em] uppercase text-slate-200">
+            <span className="text-[10px] sm:text-xs font-bold tracking-[0.1em] uppercase text-slate-200">
               SALDO
             </span>
             {showTopUp && !isGambleActive && (
               <button
                 type="button"
                 onClick={onTopUp}
-                className="text-[10px] font-bold text-amber-300 underline decoration-amber-300/70 underline-offset-2 hover:text-amber-100 cursor-pointer whitespace-nowrap"
+                className="text-[10px] sm:text-[11px] font-bold text-amber-300 underline decoration-amber-300/70 underline-offset-2 hover:text-amber-100 cursor-pointer whitespace-nowrap"
               >
                 Aanvullen
               </button>
@@ -155,9 +155,9 @@ export const ControlDeck: React.FC<ControlDeckProps> = ({
       </div>
 
       {/* BOTTOM ROW: KOP, MUNT, Neem winst, Inzet (- / INZET / + & MAX INZET), DRAAI, stacked AUTO & STOP */}
-      <div className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-x-2 gap-y-2 sm:gap-x-3 md:gap-x-4">
+      <div className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-x-2 gap-y-2 sm:gap-x-3 md:gap-x-5">
         {/* Group 1: KOP (silver dog coin) & MUNT (gold 1 coin) */}
-        <div className="flex items-start gap-2 sm:gap-3 shrink-0">
+        <div className="flex items-start gap-2.5 sm:gap-3.5 shrink-0">
           {/* KOP */}
           <button
             type="button"
@@ -180,11 +180,11 @@ export const ControlDeck: React.FC<ControlDeckProps> = ({
                 alt="Kop - Buncoin hond"
                 draggable={false}
                 referrerPolicy="no-referrer"
-                className="w-[46px] h-[46px] sm:w-[58px] sm:h-[58px] md:w-[64px] md:h-[64px] rounded-full object-contain select-none grayscale contrast-[1.08] brightness-[1.05]"
+                className="w-[50px] h-[50px] sm:w-[64px] sm:h-[64px] md:w-[74px] md:h-[74px] lg:w-[78px] lg:h-[78px] rounded-full object-contain select-none grayscale contrast-[1.08] brightness-[1.05]"
               />
             </span>
             <span
-              className={`mt-1 text-[10px] sm:text-[11px] font-bold tracking-[0.08em] uppercase leading-none ${
+              className={`mt-1 text-[10px] sm:text-xs font-bold tracking-[0.08em] uppercase leading-none ${
                 isWaitingForChoice || isCoinFlipping ? 'text-emerald-300' : 'text-slate-200'
               }`}
             >
@@ -214,11 +214,11 @@ export const ControlDeck: React.FC<ControlDeckProps> = ({
                 alt="Munt - Buncoin 1"
                 draggable={false}
                 referrerPolicy="no-referrer"
-                className="w-[46px] h-[46px] sm:w-[58px] sm:h-[58px] md:w-[64px] md:h-[64px] rounded-full object-contain select-none"
+                className="w-[50px] h-[50px] sm:w-[64px] sm:h-[64px] md:w-[74px] md:h-[74px] lg:w-[78px] lg:h-[78px] rounded-full object-contain select-none"
               />
             </span>
             <span
-              className={`mt-1 text-[10px] sm:text-[11px] font-bold tracking-[0.08em] uppercase leading-none ${
+              className={`mt-1 text-[10px] sm:text-xs font-bold tracking-[0.08em] uppercase leading-none ${
                 isWaitingForChoice || isCoinFlipping ? 'text-emerald-300' : 'text-slate-200'
               }`}
             >
@@ -236,25 +236,25 @@ export const ControlDeck: React.FC<ControlDeckProps> = ({
             canTakeWin
               ? 'btn-blue-gloss-active ring-2 ring-sky-200/85'
               : 'btn-blue-gloss opacity-80'
-          } h-10 sm:h-11 md:h-12 px-3 sm:px-5 rounded-lg text-[11px] sm:text-xs md:text-sm font-bold tracking-wide text-white border border-sky-200/65 transition-all cursor-pointer disabled:cursor-default whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-200`}
+          } h-10 sm:h-12 md:h-[52px] px-3.5 sm:px-5 md:px-6 rounded-lg text-xs sm:text-sm md:text-[15px] font-bold tracking-wide text-white border border-sky-200/65 transition-all cursor-pointer disabled:cursor-default whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-200`}
         >
           Neem winst
         </button>
 
         {/* Group 3: Inzet module (- / yellow INZET X Buncoin / + with compact MAX INZET pill below) */}
-        <div className="flex flex-col items-center shrink-0 rounded-xl bg-[#101520]/85 border border-slate-500/40 px-1.5 sm:px-2 py-1.5 shadow-[inset_0_2px_6px_rgba(0,0,0,0.85)]">
-          <div className="flex items-center gap-1 sm:gap-1.5">
+        <div className="flex flex-col items-center shrink-0 rounded-xl bg-[#101520]/85 border border-slate-500/40 px-2 sm:px-2.5 py-1.5 sm:py-2 shadow-[inset_0_2px_6px_rgba(0,0,0,0.85)]">
+          <div className="flex items-center gap-1.5 sm:gap-2">
             <button
               type="button"
               onClick={onDecreaseBet}
               disabled={!canDecreaseBet || controlsLocked}
               aria-label="Inzet verlagen"
-              className="btn-slate-gloss w-7 h-8 sm:w-8 sm:h-9 rounded-md text-base sm:text-lg font-bold text-slate-100 border border-slate-400/45 transition-transform cursor-pointer disabled:opacity-45 disabled:cursor-default focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-200"
+              className="btn-slate-gloss w-8 h-9 sm:w-9 sm:h-10 rounded-md text-base sm:text-lg font-bold text-slate-100 border border-slate-400/45 transition-transform cursor-pointer disabled:opacity-45 disabled:cursor-default focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-200"
             >
               −
             </button>
             <div
-              className="flex flex-col items-center justify-center h-8 sm:h-9 px-2.5 sm:px-3.5 rounded-md border border-amber-200/75 shadow-[inset_0_1px_2px_rgba(255,255,255,0.45),0_2px_6px_rgba(0,0,0,0.5)] min-w-[78px] sm:min-w-[92px]"
+              className="flex flex-col items-center justify-center h-9 sm:h-10 px-3 sm:px-4 rounded-md border border-amber-200/75 shadow-[inset_0_1px_2px_rgba(255,255,255,0.45),0_2px_6px_rgba(0,0,0,0.5)] min-w-[84px] sm:min-w-[104px]"
               style={{
                 background:
                   'linear-gradient(180deg, #e5b84b 0%, #b8811c 45%, #7c5209 100%)',
@@ -263,7 +263,7 @@ export const ControlDeck: React.FC<ControlDeckProps> = ({
               <span className="text-[8px] sm:text-[9px] font-extrabold tracking-wider text-[#261400] leading-none">
                 INZET
               </span>
-              <span className="text-[10px] sm:text-xs font-black tabular-nums text-white drop-shadow-[0_1px_1px_rgba(0,0,0,0.75)] leading-tight whitespace-nowrap">
+              <span className="text-[11px] sm:text-[13px] font-black tabular-nums text-white drop-shadow-[0_1px_1px_rgba(0,0,0,0.75)] leading-tight whitespace-nowrap">
                 {formatPoints(bet, true)}
               </span>
             </div>
@@ -272,7 +272,7 @@ export const ControlDeck: React.FC<ControlDeckProps> = ({
               onClick={onIncreaseBet}
               disabled={!canIncreaseBet || controlsLocked}
               aria-label="Inzet verhogen"
-              className="btn-slate-gloss w-7 h-8 sm:w-8 sm:h-9 rounded-md text-base sm:text-lg font-bold text-slate-100 border border-slate-400/45 transition-transform cursor-pointer disabled:opacity-45 disabled:cursor-default focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-200"
+              className="btn-slate-gloss w-8 h-9 sm:w-9 sm:h-10 rounded-md text-base sm:text-lg font-bold text-slate-100 border border-slate-400/45 transition-transform cursor-pointer disabled:opacity-45 disabled:cursor-default focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-200"
             >
               +
             </button>
@@ -281,7 +281,7 @@ export const ControlDeck: React.FC<ControlDeckProps> = ({
             type="button"
             onClick={onMaxBet}
             disabled={controlsLocked || bet >= 20}
-            className="btn-slate-gloss mt-1 px-3 py-0.5 rounded-md border border-slate-400/40 text-[9px] sm:text-[10px] font-bold tracking-wider text-slate-200 hover:text-amber-200 cursor-pointer disabled:opacity-45 disabled:cursor-default whitespace-nowrap"
+            className="btn-slate-gloss mt-1.5 px-3.5 py-0.5 rounded-md border border-slate-400/40 text-[9px] sm:text-[10px] font-bold tracking-wider text-slate-200 hover:text-amber-200 cursor-pointer disabled:opacity-45 disabled:cursor-default whitespace-nowrap"
           >
             MAX INZET
           </button>
@@ -294,29 +294,29 @@ export const ControlDeck: React.FC<ControlDeckProps> = ({
             onClick={onSpin}
             disabled={controlsLocked && !isAutoSpin}
             aria-label="Draai de rollen"
-            className="btn-green-spin relative flex flex-col items-center justify-center w-[62px] h-[62px] sm:w-[72px] sm:h-[72px] md:w-[80px] md:h-[80px] rounded-full text-white border border-emerald-200/75 transition-all cursor-pointer disabled:opacity-65 disabled:cursor-default focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-200"
+            className="btn-green-spin relative flex flex-col items-center justify-center w-[68px] h-[68px] sm:w-[80px] sm:h-[80px] md:w-[88px] md:h-[88px] lg:w-[92px] lg:h-[92px] rounded-full text-white border border-emerald-200/75 transition-all cursor-pointer disabled:opacity-65 disabled:cursor-default focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-200"
           >
             <RefreshCw
-              className={`w-5 h-5 sm:w-6 sm:h-6 md:w-7 md:h-7 drop-shadow-[0_2px_3px_rgba(0,0,0,0.6)] ${
+              className={`w-6 h-6 sm:w-7 sm:h-7 md:w-8 md:h-8 drop-shadow-[0_2px_3px_rgba(0,0,0,0.6)] ${
                 isSpinning ? 'animate-spin' : ''
               }`}
               strokeWidth={2.7}
             />
-            <span className="text-[10px] sm:text-[11px] font-black tracking-wider leading-none mt-0.5 drop-shadow-[0_1px_2px_rgba(0,0,0,0.75)]">
+            <span className="text-[10px] sm:text-xs font-black tracking-wider leading-none mt-0.5 drop-shadow-[0_1px_2px_rgba(0,0,0,0.75)]">
               DRAAI
             </span>
           </button>
         </div>
 
         {/* Group 5: Stacked blue AUTO (top) & red STOP (bottom) */}
-        <div className="flex flex-row sm:flex-col gap-1.5 sm:gap-1.5 shrink-0">
+        <div className="flex flex-row sm:flex-col gap-1.5 sm:gap-2 shrink-0">
           <button
             type="button"
             onClick={onToggleAuto}
             aria-pressed={isAutoSpin}
             className={`${
               isAutoSpin ? 'btn-blue-gloss-active ring-2 ring-sky-200' : 'btn-blue-gloss'
-            } h-8 sm:h-[33px] md:h-[36px] px-3 sm:px-4 rounded-md sm:rounded-lg text-[10px] sm:text-[11px] font-extrabold tracking-wider text-white border border-sky-200/60 transition-transform cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-200`}
+            } h-9 sm:h-[36px] md:h-[40px] px-3.5 sm:px-5 rounded-md sm:rounded-lg text-[11px] sm:text-xs font-extrabold tracking-wider text-white border border-sky-200/60 transition-transform cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-200`}
           >
             {isAutoSpin ? 'AUTO AAN' : 'AUTO'}
           </button>
@@ -324,7 +324,7 @@ export const ControlDeck: React.FC<ControlDeckProps> = ({
             type="button"
             onClick={onStop}
             disabled={!isSpinning && !isAutoSpin}
-            className="btn-red-gloss h-8 sm:h-[33px] md:h-[36px] px-3 sm:px-4 rounded-md sm:rounded-lg text-[10px] sm:text-[11px] font-extrabold tracking-wider text-white border border-red-200/60 transition-transform cursor-pointer disabled:opacity-65 disabled:cursor-default whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-200"
+            className="btn-red-gloss h-9 sm:h-[36px] md:h-[40px] px-3.5 sm:px-5 rounded-md sm:rounded-lg text-[11px] sm:text-xs font-extrabold tracking-wider text-white border border-red-200/60 transition-transform cursor-pointer disabled:opacity-65 disabled:cursor-default whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-200"
           >
             STOP
           </button>

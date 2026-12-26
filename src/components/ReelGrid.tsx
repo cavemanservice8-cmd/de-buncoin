@@ -106,7 +106,7 @@ export const ReelGrid: React.FC<ReelGridProps> = ({
         onClick={() => setHoveredLineId((prev) => (prev === lineId ? null : lineId))}
         title={`Winlijn ${lineId}`}
         aria-label={`Toon winlijn ${lineId}`}
-        className={`relative flex items-center justify-center w-[18px] h-[18px] sm:w-[21px] sm:h-[21px] md:w-[24px] md:h-[24px] rounded-full text-[9px] sm:text-[10px] md:text-[11px] font-bold tabular-nums transition-transform duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-200 ${
+        className={`relative flex items-center justify-center w-[20px] h-[20px] sm:w-[23px] sm:h-[23px] md:w-[27px] md:h-[27px] lg:w-[29px] lg:h-[29px] rounded-full text-[9px] sm:text-[10px] md:text-[11px] lg:text-[12px] font-bold tabular-nums transition-transform duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-200 ${
           isWin || isHover
             ? 'scale-115 text-[#0f172a] border border-white/95'
             : 'text-slate-100 border border-slate-400/75 hover:scale-110 hover:border-amber-300'
@@ -169,7 +169,7 @@ export const ReelGrid: React.FC<ReelGridProps> = ({
             }}
           >
             <div
-              className="relative grid grid-cols-5 h-[clamp(148px,30vh,296px)] rounded-md sm:rounded-lg overflow-hidden"
+              className="relative grid grid-cols-5 h-[clamp(162px,33vh,360px)] rounded-md sm:rounded-lg overflow-hidden"
               style={{
                 background:
                   'linear-gradient(180deg, #1a0b34 0%, #2d1457 20%, #3a1a6d 50%, #2b1252 80%, #16092c 100%)',
@@ -223,7 +223,7 @@ export const ReelGrid: React.FC<ReelGridProps> = ({
                             style={{ height: `${cellPct}%` }}
                           >
                             <div
-                              className={`relative flex items-center justify-center w-full h-full max-w-[116px] max-h-[116px] rounded-xl transition-all duration-200 ${
+                              className={`relative flex items-center justify-center w-full h-full max-w-[138px] max-h-[138px] rounded-xl transition-all duration-200 ${
                                 winColor
                                   ? 'symbol-win bg-amber-300/18'
                                   : isVisibleResult && winningLines.length > 0 && !isSpinning

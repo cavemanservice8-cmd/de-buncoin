@@ -16,7 +16,7 @@ interface MarqueeHeaderProps {
 const GermanFlag: React.FC<{ flip?: boolean }> = ({ flip = false }) => (
   <svg
     viewBox="0 0 70 46"
-    className={`w-6 h-4 sm:w-8 sm:h-5 md:w-10 md:h-6 drop-shadow-[0_2px_5px_rgba(0,0,0,0.85)] shrink-0 ${
+    className={`w-7 h-5 sm:w-9 sm:h-6 md:w-11 md:h-7 drop-shadow-[0_2px_5px_rgba(0,0,0,0.85)] shrink-0 ${
       flip ? '-scale-x-100' : ''
     }`}
     aria-hidden="true"
@@ -194,8 +194,8 @@ export const MarqueeHeader: React.FC<MarqueeHeaderProps> = ({
       )}
 
       {/* Dog mascot with enlarged golden halo glow perched snugly above DE BUNCOIN without shifting layout */}
-      <div className="relative z-30 h-[76px] sm:h-[88px] md:h-[104px] w-full flex items-end justify-center pointer-events-none">
-        <div className="relative -mb-[23px] sm:-mb-[27px] md:-mb-[31px] flex items-center justify-center">
+      <div className="relative z-30 h-[82px] sm:h-[98px] md:h-[120px] lg:h-[130px] w-full flex items-end justify-center pointer-events-none">
+        <div className="relative -mb-[24px] sm:-mb-[29px] md:-mb-[34px] lg:-mb-[36px] flex items-center justify-center">
           <span
             aria-hidden="true"
             className="pointer-events-none absolute -inset-2 sm:-inset-3 rounded-full"
@@ -209,7 +209,7 @@ export const MarqueeHeader: React.FC<MarqueeHeaderProps> = ({
             alt="Hondje mascotte"
             draggable={false}
             referrerPolicy="no-referrer"
-            className="relative w-[128px] h-[128px] sm:w-[152px] sm:h-[152px] md:w-[180px] md:h-[180px] object-contain select-none drop-shadow-[0_0_24px_rgba(255,212,80,0.82)] drop-shadow-[0_8px_14px_rgba(0,0,0,0.92)]"
+            className="relative w-[136px] h-[136px] sm:w-[164px] sm:h-[164px] md:w-[194px] md:h-[194px] lg:w-[206px] lg:h-[206px] object-contain select-none drop-shadow-[0_0_24px_rgba(255,212,80,0.82)] drop-shadow-[0_8px_14px_rgba(0,0,0,0.92)]"
           />
         </div>
       </div>
@@ -220,10 +220,10 @@ export const MarqueeHeader: React.FC<MarqueeHeaderProps> = ({
           <div
             role="status"
             aria-live="assertive"
-            className="special-win-banner pointer-events-none absolute left-1/2 -translate-x-1/2 bottom-full mb-1.5 z-50 rounded-xl px-4 sm:px-6 py-1 sm:py-1.5 flex items-center justify-center whitespace-nowrap"
+            className="special-win-banner pointer-events-none absolute left-1/2 -translate-x-1/2 bottom-full mb-1.5 z-50 rounded-xl px-5 sm:px-7 py-1.5 sm:py-2 flex items-center justify-center whitespace-nowrap"
           >
             <span
-              className="gold-jackpot-text text-sm sm:text-lg md:text-2xl font-black tracking-[0.04em] leading-none whitespace-nowrap"
+              className="gold-jackpot-text text-base sm:text-xl md:text-2xl font-black tracking-[0.04em] leading-none whitespace-nowrap"
               style={{ fontFamily: 'var(--font-display)' }}
             >
               Zie haben greus gewonnen!
@@ -232,7 +232,7 @@ export const MarqueeHeader: React.FC<MarqueeHeaderProps> = ({
         )}
 
         <div
-          className="relative flex items-center justify-center gap-2 sm:gap-3 px-4 sm:px-7 pt-2 pb-1.5 sm:pt-2.5 sm:pb-2 rounded-t-xl border-x border-t border-amber-400/70"
+          className="relative flex items-center justify-center gap-2.5 sm:gap-3.5 px-5 sm:px-8 pt-2 pb-1.5 sm:pt-2.5 sm:pb-2 rounded-t-xl border-x border-t border-amber-400/70"
           style={{
             background:
               'linear-gradient(180deg, #161b26 0%, #0b0f17 65%, #070a10 100%)',
@@ -242,7 +242,7 @@ export const MarqueeHeader: React.FC<MarqueeHeaderProps> = ({
         >
           <GermanFlag />
           <h1
-            className="gold-jackpot-text font-black uppercase tracking-[0.06em] leading-none text-lg sm:text-2xl md:text-[1.95rem] whitespace-nowrap"
+            className="gold-jackpot-text font-black uppercase tracking-[0.06em] leading-none text-xl sm:text-2xl md:text-[2.15rem] lg:text-[2.35rem] whitespace-nowrap"
             style={{ fontFamily: 'var(--font-display)' }}
           >
             DE BUNCOIN
@@ -253,7 +253,7 @@ export const MarqueeHeader: React.FC<MarqueeHeaderProps> = ({
 
       {/* Sleek dark gunmetal bar housing "DE BUNBANK: [bedrag] Buncoin" + blue "Opnemen" button */}
       <div
-        className="relative z-10 flex items-center gap-2 sm:gap-3 w-full max-w-[460px] sm:max-w-[590px] md:max-w-[640px] rounded-xl px-2 sm:px-3 py-1.5 sm:py-2 border border-slate-400/40"
+        className="relative z-10 flex items-center gap-2.5 sm:gap-3.5 w-full max-w-[490px] sm:max-w-[660px] md:max-w-[740px] lg:max-w-[790px] rounded-xl px-2.5 sm:px-3.5 py-1.5 sm:py-2 border border-slate-400/40"
         style={{
           background:
             'linear-gradient(180deg, #323c4e 0%, #1d2534 55%, #121722 100%)',
@@ -262,9 +262,9 @@ export const MarqueeHeader: React.FC<MarqueeHeaderProps> = ({
         }}
       >
         {/* Recessed dark LED screen for De BunBank */}
-        <div className="led-screen flex-1 min-w-0 rounded-lg px-2.5 sm:px-5 py-1.5 sm:py-2 border border-slate-600/60 flex items-center justify-center overflow-hidden">
+        <div className="led-screen flex-1 min-w-0 rounded-lg px-3 sm:px-6 py-1.5 sm:py-2 border border-slate-600/60 flex items-center justify-center overflow-hidden">
           <span
-            className={`font-bold tracking-[0.04em] text-[12px] sm:text-[15px] md:text-[1.12rem] leading-none whitespace-nowrap tabular-nums ${
+            className={`font-bold tracking-[0.04em] text-[13px] sm:text-base md:text-[1.22rem] lg:text-[1.28rem] leading-none whitespace-nowrap tabular-nums ${
               bankBalance > 0 || isCelebrating ? 'led-digits led-digits-win' : 'led-digits'
             }`}
             aria-label={`De BunBank saldo: ${bankFormatted}`}
@@ -305,7 +305,7 @@ export const MarqueeHeader: React.FC<MarqueeHeaderProps> = ({
             withdrawDisabled
               ? 'btn-blue-gloss opacity-45 grayscale-[35%] cursor-not-allowed'
               : 'btn-blue-gloss-active ring-1 ring-sky-200/80 hover:brightness-110 cursor-pointer'
-          } h-8 sm:h-9 md:h-10 px-3 sm:px-5 rounded-lg text-[11px] sm:text-xs md:text-[13px] font-bold tracking-wide text-white border border-sky-200/65 transition-all select-none whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-200 touch-none`}
+          } h-8 sm:h-10 md:h-11 px-3.5 sm:px-5 md:px-6 rounded-lg text-xs sm:text-[13px] md:text-sm font-bold tracking-wide text-white border border-sky-200/65 transition-all select-none whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-200 touch-none`}
         >
           Opnemen
         </button>

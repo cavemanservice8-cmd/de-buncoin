@@ -506,7 +506,7 @@ export default function App() {
         setIsCelebrating(true);
         setIsBigWin(true);
 
-        const stepSize = Math.max(1, Math.ceil(safeTotal / 55));
+        const stepSize = Math.max(1, Math.ceil(safeTotal / 82));
         let remaining = safeTotal;
         let soundTick = 0;
 
@@ -531,10 +531,10 @@ export default function App() {
             balanceRef.current = 0;
             setBalance(0);
           }
-        }, 42);
+        }, 56);
       }, 350);
 
-      // Pause spawning after ~2.45s and let remaining coins clear before raising hatch
+      // Keep spewing smoothly for ~4.85s so coins and Saldo countdown play out unhurriedly
       const stopSpewTimer = window.setTimeout(() => {
         if (hatchRollIntervalRef.current !== null) {
           window.clearInterval(hatchRollIntervalRef.current);
@@ -546,12 +546,12 @@ export default function App() {
         setIsCelebrating(false);
         setIsBigWin(false);
         casinoAudio.playHatchSlide('up');
-      }, 2850);
+      }, 5200);
 
       const closeTimer = window.setTimeout(() => {
         isHatchActiveRef.current = false;
         setHatchStage('closed');
-      }, 3250);
+      }, 5600);
 
       hatchTimersRef.current.push(startSpewTimer, stopSpewTimer, closeTimer);
     },
@@ -955,7 +955,7 @@ export default function App() {
   const effectiveVolumePct = muted ? 0 : Math.round(volume * 100);
 
   return (
-    <div className="relative h-dvh w-screen overflow-hidden flex flex-col items-center justify-center px-2 sm:px-6 py-2">
+    <div className="relative h-dvh w-screen overflow-hidden flex flex-col items-center justify-center px-2 sm:px-5 py-1 sm:py-1.5">
       <TheaterBackground />
       <CelebrationCanvas active={isCelebrating} isBigWin={isBigWin} />
 
@@ -1024,7 +1024,7 @@ export default function App() {
       </div>
 
       {/* Centered Slot Machine Assembly */}
-      <main className="relative z-10 flex flex-col items-center w-full max-w-[940px] md:pr-8">
+      <main className="relative z-10 flex flex-col items-center w-full max-w-[1100px] xl:max-w-[1160px] md:pr-10">
         <MarqueeHeader
           bankBalance={bankBalance}
           canWithdraw={bankBalance > 0}
@@ -1038,7 +1038,7 @@ export default function App() {
         />
 
         <div className="relative flex items-center justify-center w-full">
-          <div className="w-full max-w-[880px]">
+          <div className="w-full max-w-[1020px] xl:max-w-[1070px]">
             <ReelGrid
               reels={reels}
               winningLines={winningLines}
@@ -1083,7 +1083,7 @@ export default function App() {
         </div>
 
         {/* Quiet Dutch entertainment notice */}
-        <p className="mt-2 sm:mt-2.5 text-center text-[10px] sm:text-xs text-slate-300/65 tracking-wide whitespace-nowrap">
+        <p className="mt-1.5 sm:mt-2 text-center text-[11px] sm:text-xs text-slate-300/65 tracking-wide whitespace-nowrap">
           Gratis virtueel spel • Alleen voor vermaak • Geen echt geld of prijzen
         </p>
       </main>
