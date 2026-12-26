@@ -109,6 +109,7 @@ export default function App() {
   const [isCountingToBank, setIsCountingToBank] = useState(false);
   const [hatchStage, setHatchStage] = useState<HatchStage>('closed');
   const [hatchTotalCashout, setHatchTotalCashout] = useState(0);
+  const [topUpTrigger, setTopUpTrigger] = useState(0);
 
   const currentGridRef = useRef<SymbolId[][]>(cloneInitialGrid());
   const pendingTargetRef = useRef<SymbolId[][] | null>(null);
@@ -280,6 +281,7 @@ export default function App() {
       }
       if (autoTimeoutRef.current !== null) window.clearTimeout(autoTimeoutRef.current);
       if (celebrateTimeoutRef.current !== null) window.clearTimeout(celebrateTimeoutRef.current);
+      if (topUpTimeoutRef.current !== null) window.clearTimeout(topUpTimeoutRef.current);
     };
   }, [clearCoinTimers, clearCountUpTimer, clearHatchTimers, clearSpinTimers]);
 
@@ -929,9 +931,20 @@ export default function App() {
     setIsAutoSpin((prev) => !prev);
   };
 
+  const topUpTimeoutRef = useRef<number | null>(null);
+
   const handleTopUp = () => {
+    if (topUpTimeoutRef.current !== null) {
+      window.clearTimeout(topUpTimeoutRef.current);
+      topUpTimeoutRef.current = null;
+    }
     casinoAudio.playTopUp();
-    setBalance(TOPUP_AMOUNT);
+    setTopUpTrigger((prev) => prev + 1);
+    topUpTimeoutRef.current = window.setTimeout(() => {
+      topUpTimeoutRef.current = null;
+      balanceRef.current = TOPUP_AMOUNT;
+      setBalance(TOPUP_AMOUNT);
+    }, 260);
   };
 
   const handleToggleMute = () => {
@@ -1062,6 +1075,7 @@ export default function App() {
               isCountingToBank={isCountingToBank}
               isHatchActive={isHatchActive}
               isAutoSpin={isAutoSpin}
+              topUpTrigger={topUpTrigger}
               canDecreaseBet={betIndex > 0 && !bonusPending && !isCountingToBank && !isHatchActive}
               canIncreaseBet={betIndex < BET_STEPS.length - 1 && !bonusPending && !isCountingToBank && !isHatchActive}
               onSpin={() => startSpin(false)}

@@ -505,6 +505,49 @@ body,
   cursor: pointer;
 }
 
+/* Buncoin coin drop into right-side coin slot on Aanvullen */
+@keyframes coin-slot-drop {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -42px, 0) scale(1.12) rotateY(14deg);
+  }
+  18% {
+    opacity: 1;
+    transform: translate3d(0, -24px, 0) scale(1.04) rotateY(42deg);
+  }
+  52% {
+    opacity: 1;
+    transform: translate3d(0, -2px, 0) scaleX(0.36) scaleY(0.95);
+  }
+  84% {
+    opacity: 1;
+    transform: translate3d(0, 26px, 0) scaleX(0.26) scaleY(0.84);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, 42px, 0) scaleX(0.22) scaleY(0.75);
+  }
+}
+
+@keyframes coin-slot-led-flash {
+  0%, 100% {
+    box-shadow: 0 0 6px rgba(250, 204, 72, 0.45);
+    filter: brightness(1);
+  }
+  45% {
+    box-shadow: 0 0 18px rgba(74, 222, 128, 0.95), 0 0 28px rgba(250, 204, 72, 0.8);
+    filter: brightness(1.35);
+  }
+}
+
+.coin-slot-inserting {
+  animation: coin-slot-drop 0.68s cubic-bezier(0.32, 0.08, 0.24, 1) forwards;
+}
+
+.coin-slot-accepted {
+  animation: coin-slot-led-flash 0.72s ease-out;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .marquee-bulb-a,
   .marquee-bulb-b,
@@ -519,7 +562,9 @@ body,
   .coin-blink-kop,
   .coin-blink-munt,
   .coin-chase-kop,
-  .coin-chase-munt {
+  .coin-chase-munt,
+  .coin-slot-inserting,
+  .coin-slot-accepted {
     animation: none !important;
   }
 }

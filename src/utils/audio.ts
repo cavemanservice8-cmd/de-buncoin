@@ -166,9 +166,13 @@ class CasinoAudioEngine {
   }
 
   public playTopUp() {
-    this.playTone(440, 0.1, 'sine', 0.22, 0);
-    this.playTone(659.25, 0.13, 'sine', 0.24, 0.07);
-    this.playTone(880, 0.2, 'triangle', 0.26, 0.14);
+    // Coin sliding & clinking into the acceptor slot
+    this.playTone(2450, 0.06, 'sine', 0.16, 0, 2100);
+    this.playTone(3200, 0.05, 'triangle', 0.12, 0.09, 2750);
+    // Warm confirmation chime as balance resets to 100 Bc
+    this.playTone(523.25, 0.11, 'sine', 0.2, 0.2);
+    this.playTone(659.25, 0.13, 'sine', 0.22, 0.27);
+    this.playTone(1046.5, 0.22, 'triangle', 0.24, 0.34);
   }
 
   public playCoinFlipTick(pitchBoost = 0) {
