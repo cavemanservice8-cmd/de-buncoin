@@ -94,7 +94,7 @@ export const MarqueeHeader: React.FC<MarqueeHeaderProps> = ({
               className="relative z-10 text-sm sm:text-lg md:text-xl font-black tracking-tight text-[#7f1d1d]"
               style={{ fontFamily: 'var(--font-ui)' }}
             >
-              Zie haben greus kewonnen!
+              Zie haben greus gewonnen!
             </span>
             {/* Tail pointing straight down to the dog's head */}
             <span
@@ -185,7 +185,7 @@ export const MarqueeHeader: React.FC<MarqueeHeaderProps> = ({
               className="gold-jackpot-text text-sm sm:text-lg md:text-2xl font-black tracking-[0.04em] leading-none whitespace-nowrap"
               style={{ fontFamily: 'var(--font-display)' }}
             >
-              Zie haben greus kewonnen
+              Zie haben greus gewonnen!
             </span>
           </div>
         )}

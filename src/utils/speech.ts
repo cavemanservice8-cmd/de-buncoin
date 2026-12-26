@@ -1,4 +1,4 @@
-const DOG_WIN_PHRASE = 'Zie haben greus kewonnen';
+const DOG_WIN_PHRASE = 'Zie haben greus gewonnen!';
 
 let cachedVoices: SpeechSynthesisVoice[] = [];
 let initialized = false;
@@ -54,7 +54,7 @@ export function cancelDogSpeech(): void {
 }
 
 /**
- * Speaks "Zie haben greus kewonnen" using the Web Speech API when unmuted,
+ * Speaks "Zie haben greus gewonnen!" using the Web Speech API when unmuted,
  * preferring a German (de-DE) or Dutch (nl-NL) voice with pitch 0.85 and rate 0.95.
  * Always invokes `onDone` reliably via speech events or a safety fallback timer.
  */
