@@ -127,7 +127,7 @@ export const HuntersCounter: React.FC = () => {
   return (
     <aside
       aria-label="Buncoin Hunters bezoekers- en spelersteller"
-      className="fixed bottom-2.5 right-3 sm:bottom-4 sm:right-5 z-30 flex items-center gap-2.5 rounded-xl bg-[#182030]/90 border border-amber-400/45 px-3 py-1.5 sm:px-3.5 sm:py-2 text-slate-100 shadow-[0_10px_28px_rgba(0,0,0,0.8)] backdrop-blur-xs"
+      className="hidden md:flex fixed bottom-4 right-5 z-30 items-center gap-2.5 rounded-xl bg-[#182030]/90 border border-amber-400/45 px-3.5 py-2 text-slate-100 shadow-[0_10px_28px_rgba(0,0,0,0.8)] backdrop-blur-xs"
     >
       <div className="flex items-center gap-1.5 shrink-0">
         <Users className="w-4 h-4 text-amber-300" aria-hidden="true" />
