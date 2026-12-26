@@ -5,7 +5,7 @@ export type SymbolId =
   | 'bar'
   | 'watermelon'
   | 'cherry'
-  | 'lemon';
+  | 'voerbak';
 
 export interface SymbolDefinition {
   id: SymbolId;
@@ -86,12 +86,12 @@ export const SYMBOLS: Record<SymbolId, SymbolDefinition> = {
     payouts: { 3: 1, 4: 4, 5: 12 },
     accentColor: '#fb7185',
   },
-  lemon: {
-    id: 'lemon',
-    name: 'Citroen',
+  voerbak: {
+    id: 'voerbak',
+    name: 'Voerbak',
     weight: 13,
     payouts: { 3: 1, 4: 3, 5: 8 },
-    accentColor: '#facc15',
+    accentColor: '#d97706',
   },
 };
 
@@ -102,7 +102,7 @@ export const SYMBOL_ORDER: SymbolId[] = [
   'bar',
   'watermelon',
   'cherry',
-  'lemon',
+  'voerbak',
 ];
 
 // 18 classic paylines across the 5x3 grid (row 0 = top, 1 = middle, 2 = bottom)
@@ -133,9 +133,9 @@ export const RIGHT_INDICATORS = [10, 11, 12, 13, 14, 15, 16, 17, 18];
 // Balanced initial grid mirroring the uploaded layout with the dog symbol
 export const INITIAL_GRID: SymbolId[][] = [
   ['bell', 'dog', 'bar'],
-  ['seven', 'watermelon', 'lemon'],
+  ['seven', 'watermelon', 'voerbak'],
   ['cherry', 'bell', 'dog'],
-  ['lemon', 'seven', 'cherry'],
+  ['voerbak', 'seven', 'cherry'],
   ['watermelon', 'dog', 'bar'],
 ];
 

@@ -82,45 +82,94 @@ export const MarqueeHeader: React.FC<MarqueeHeaderProps> = ({
         isCelebrating || showSpecialWin ? 'marquee-win-fast' : ''
       }`}
     >
-      {/* Larger cheering & bouncing dog mascot with speech bubble while speaking */}
+      {/* Large centered speaking dog with speech bubble directly above its head */}
       {isDogSpeaking && (
         <div
           aria-live="polite"
-          className="pointer-events-none fixed left-1/2 -translate-x-1/2 top-11 sm:top-5 md:absolute md:left-2 md:translate-x-0 md:-top-9 z-50 flex items-end gap-1.5 sm:gap-2"
+          className="pointer-events-none fixed left-1/2 -translate-x-1/2 top-2.5 sm:top-4 z-50 flex flex-col items-center"
         >
-          <img
-            src="/assets/symbols/dog.png"
-            alt="Juichend hondje"
-            draggable={false}
-            referrerPolicy="no-referrer"
-            className="dog-speaking-bounce w-20 h-20 sm:w-24 sm:h-24 md:w-28 md:h-28 object-contain select-none drop-shadow-[0_0_20px_rgba(255,216,90,0.85)] drop-shadow-[0_8px_14px_rgba(0,0,0,0.85)]"
-          />
-          <div
-            className="relative mb-7 sm:mb-9 rounded-2xl border-2 border-[#f5c038] bg-[#fffbeb] px-3 py-1.5 sm:px-4 sm:py-2 shadow-[0_8px_22px_rgba(0,0,0,0.75),0_0_18px_rgba(255,214,80,0.5)] whitespace-nowrap"
-          >
-            {/* Comic speech bubble tail pointing toward the dog */}
+          {/* Speech bubble directly above the dog's head */}
+          <div className="relative mb-2 sm:mb-2.5 rounded-2xl border-[3px] border-[#f5c038] bg-[#fffbeb] px-4 py-1.5 sm:px-5 sm:py-2 shadow-[0_10px_28px_rgba(0,0,0,0.85),0_0_24px_rgba(255,214,80,0.65)] whitespace-nowrap">
             <span
-              className="absolute -left-[9px] bottom-2.5 w-3.5 h-3.5 rotate-45 bg-[#fffbeb] border-l-2 border-b-2 border-[#f5c038]"
-              aria-hidden="true"
-            />
-            <span
-              className="relative z-10 text-xs sm:text-sm md:text-base font-black tracking-tight text-[#7f1d1d]"
+              className="relative z-10 text-sm sm:text-lg md:text-xl font-black tracking-tight text-[#7f1d1d]"
               style={{ fontFamily: 'var(--font-ui)' }}
             >
               Zie haben greus kewonnen!
             </span>
+            {/* Tail pointing straight down to the dog's head */}
+            <span
+              className="absolute left-1/2 -translate-x-1/2 -bottom-[10px] w-4 h-4 rotate-45 bg-[#fffbeb] border-r-[3px] border-b-[3px] border-[#f5c038]"
+              aria-hidden="true"
+            />
+          </div>
+
+          {/* Large bouncing dog with animated open/close mouth aligned to the real snout */}
+          <div className="dog-speaking-bounce relative w-40 h-40 sm:w-52 sm:h-52 md:w-60 md:h-60 select-none">
+            {/* Full dog base portrait */}
+            <img
+              src="/assets/symbols/dog.png"
+              alt="Juichend hondje"
+              draggable={false}
+              referrerPolicy="no-referrer"
+              className="w-full h-full object-contain drop-shadow-[0_0_26px_rgba(255,216,90,0.85)] drop-shadow-[0_12px_20px_rgba(0,0,0,0.9)]"
+            />
+
+            {/* Dark rosy mouth cavity & cute pink tongue revealed when jaw drops */}
+            <svg
+              viewBox="0 0 256 256"
+              className="dog-mouth-talking pointer-events-none absolute inset-0 w-full h-full"
+              style={{ transformOrigin: '50% 60%' }}
+              aria-hidden="true"
+            >
+              {/* Inner dark mouth cavity matching exact smile curve */}
+              <path
+                d="M95,153 Q112,162 128,153 Q144,162 161,153 C163,167 151,180 128,180 C105,180 93,167 95,153 Z"
+                fill="#30060b"
+              />
+              {/* Cute rosy tongue peeking out inside */}
+              <ellipse cx="128" cy="171" rx="14" ry="8" fill="#e86f7c" />
+              <path
+                d="M128,163 L128,176"
+                stroke="#b5404d"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+                opacity="0.72"
+              />
+              {/* Slight upper lip rim shadow */}
+              <path
+                d="M96,154 Q112,161 128,153 Q144,161 160,154"
+                fill="none"
+                stroke="#200407"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+              />
+            </svg>
+
+            {/* Real lower-jaw & chin cutout sliding up and down in rhythm with speech */}
+            <img
+              src="/assets/symbols/dog.png"
+              alt=""
+              aria-hidden="true"
+              draggable={false}
+              referrerPolicy="no-referrer"
+              className="dog-jaw-talking pointer-events-none absolute inset-0 w-full h-full object-contain"
+              style={{
+                clipPath:
+                  'polygon(37% 59.5%, 43% 62.2%, 50% 59.8%, 57% 62.2%, 63% 59.5%, 64% 64%, 59% 68.5%, 50% 70.2%, 41% 68.5%, 36% 64%)',
+              }}
+            />
           </div>
         </div>
       )}
 
       {/* Dog emblem perched above "De Buncoin" */}
-      <div className="relative z-30 -mb-2 sm:-mb-3">
+      <div className="relative z-30 -mb-5 sm:-mb-6 md:-mb-7">
         <img
           src="/assets/symbols/dog.png"
           alt="Hondje mascotte"
           draggable={false}
           referrerPolicy="no-referrer"
-          className="w-12 h-12 sm:w-16 sm:h-16 md:w-[74px] md:h-[74px] object-contain select-none drop-shadow-[0_0_14px_rgba(255,212,80,0.65)] drop-shadow-[0_5px_8px_rgba(0,0,0,0.85)]"
+          className="w-24 h-24 sm:w-32 sm:h-32 md:w-[148px] md:h-[148px] object-contain select-none drop-shadow-[0_0_18px_rgba(255,212,80,0.65)] drop-shadow-[0_6px_12px_rgba(0,0,0,0.85)]"
         />
       </div>
 

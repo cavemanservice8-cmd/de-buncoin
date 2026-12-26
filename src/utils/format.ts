@@ -41,7 +41,7 @@ export function pickRandomSymbol(): SymbolId {
       return id;
     }
   }
-  return 'lemon';
+  return 'voerbak';
 }
 
 export function generateReelGrid(): SymbolId[][] {

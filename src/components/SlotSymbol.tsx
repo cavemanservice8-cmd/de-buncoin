@@ -255,61 +255,15 @@ export const SlotSymbol: React.FC<SlotSymbolProps> = ({ symbol, className = 'w-f
         </svg>
       );
 
-    case 'lemon':
+    case 'voerbak':
       return (
-        <svg viewBox="0 0 120 120" className={className} aria-label="Citroen">
-          <defs>
-            <radialGradient id={`lem-body-${uid}`} cx="35%" cy="28%" r="72%">
-              <stop offset="0%" stopColor="#fefce8" />
-              <stop offset="22%" stopColor="#fef08a" />
-              <stop offset="56%" stopColor="#facc15" />
-              <stop offset="86%" stopColor="#ca8a04" />
-              <stop offset="100%" stopColor="#854d0e" />
-            </radialGradient>
-            <linearGradient id={`lem-leaf-${uid}`} x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#a3e635" />
-              <stop offset="48%" stopColor="#16a34a" />
-              <stop offset="100%" stopColor="#14532d" />
-            </linearGradient>
-            <filter id={`lem-sh-${uid}`} x="-20%" y="-20%" width="140%" height="140%">
-              <feDropShadow dx="0" dy="5" stdDeviation="4" floodColor="#000" floodOpacity="0.65" />
-            </filter>
-          </defs>
-          <g filter={`url(#lem-sh-${uid})`}>
-            {/* Leaf */}
-            <path
-              d="M84 36 C96 34 106 49 102 68 C89 65 81 52 84 36 Z"
-              fill={`url(#lem-leaf-${uid})`}
-              stroke="#14532d"
-              strokeWidth="1.6"
-            />
-            <path d="M86 39 C92 48 97 57 100 65" fill="none" stroke="#d9f99d" strokeWidth="1.5" opacity="0.7" />
-            {/* Lemon body tilted */}
-            <g transform="rotate(-32 56 62)">
-              <path
-                d="M15 62 C18 32 39 24 56 24 C73 24 94 32 97 62 C102 64 103 69 97 71 C92 94 72 100 56 100 C40 100 20 94 15 71 C9 69 10 64 15 62 Z"
-                fill={`url(#lem-body-${uid})`}
-                stroke="#713f12"
-                strokeWidth="2"
-              />
-              {/* Specular gloss highlight */}
-              <ellipse cx="44" cy="43" rx="18" ry="8" transform="rotate(-8 44 43)" fill="#ffffff" opacity="0.75" />
-              <ellipse cx="64" cy="41" rx="5" ry="2.5" fill="#ffffff" opacity="0.65" />
-              {/* Subtle citrus dimples */}
-              <g fill="#a16207" opacity="0.32">
-                <circle cx="32" cy="70" r="1.4" />
-                <circle cx="42" cy="78" r="1.6" />
-                <circle cx="54" cy="83" r="1.5" />
-                <circle cx="67" cy="79" r="1.4" />
-                <circle cx="77" cy="70" r="1.6" />
-                <circle cx="50" cy="69" r="1.3" />
-                <circle cx="63" cy="66" r="1.4" />
-                <circle cx="38" cy="58" r="1.2" />
-                <circle cx="72" cy="56" r="1.3" />
-              </g>
-            </g>
-          </g>
-        </svg>
+        <img
+          src="/assets/aistudio/voerbak_ffd18b03.png"
+          alt="Voerbak"
+          draggable={false}
+          referrerPolicy="no-referrer"
+          className={`${className} object-contain scale-105 select-none drop-shadow-[0_6px_8px_rgba(0,0,0,0.72)]`}
+        />
       );
 
     case 'watermelon':

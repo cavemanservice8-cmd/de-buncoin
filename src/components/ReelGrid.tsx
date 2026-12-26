@@ -206,7 +206,7 @@ export const ReelGrid: React.FC<ReelGridProps> = ({
             }}
           >
             <div
-              className="relative grid grid-cols-5 h-[clamp(175px,37vh,355px)] rounded-md sm:rounded-lg overflow-hidden"
+              className="relative grid grid-cols-5 h-[clamp(155px,33vh,325px)] rounded-md sm:rounded-lg overflow-hidden"
               style={{
                 background:
                   'linear-gradient(180deg, #1b052e 0%, #310e54 18%, #3c1263 50%, #2d0b4e 82%, #180428 100%)',

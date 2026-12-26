@@ -317,7 +317,79 @@ body,
 }
 
 .dog-speaking-bounce {
-  animation: dog-win-bounce 0.62s ease-in-out infinite;
+  animation: dog-win-bounce 0.72s ease-in-out infinite;
+}
+
+/* Rhythmic talking mouth animation synced to speech pace */
+@keyframes dog-jaw-talk {
+  0%, 100% {
+    transform: translateY(0%);
+  }
+  12% {
+    transform: translateY(4.4%);
+  }
+  24% {
+    transform: translateY(0.6%);
+  }
+  38% {
+    transform: translateY(5.4%);
+  }
+  52% {
+    transform: translateY(0.3%);
+  }
+  65% {
+    transform: translateY(4.6%);
+  }
+  78% {
+    transform: translateY(1.1%);
+  }
+  90% {
+    transform: translateY(3.8%);
+  }
+}
+
+@keyframes dog-mouth-cavity {
+  0%, 100% {
+    transform: scaleY(0.08);
+    opacity: 0.15;
+  }
+  12% {
+    transform: scaleY(0.95);
+    opacity: 1;
+  }
+  24% {
+    transform: scaleY(0.18);
+    opacity: 0.35;
+  }
+  38% {
+    transform: scaleY(1.18);
+    opacity: 1;
+  }
+  52% {
+    transform: scaleY(0.12);
+    opacity: 0.25;
+  }
+  65% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+  78% {
+    transform: scaleY(0.28);
+    opacity: 0.45;
+  }
+  90% {
+    transform: scaleY(0.85);
+    opacity: 1;
+  }
+}
+
+.dog-jaw-talking {
+  animation: dog-jaw-talk 0.92s ease-in-out infinite;
+}
+
+.dog-mouth-talking {
+  transform-origin: center top;
+  animation: dog-mouth-cavity 0.92s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -328,7 +400,9 @@ body,
   .symbol-win,
   .payline-glow,
   .special-win-banner,
-  .dog-speaking-bounce {
+  .dog-speaking-bounce,
+  .dog-jaw-talking,
+  .dog-mouth-talking {
     animation: none !important;
   }
 }
