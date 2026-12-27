@@ -436,16 +436,16 @@ export default function App() {
     milestoneMovieRef.current = null;
     setMilestoneMovie(null);
 
-    const nextBalance = Math.round(balanceRef.current) + MILESTONE_BONUS_COINS;
-    balanceRef.current = nextBalance;
-    setBalance(nextBalance);
+    lastWinRef.current = MILESTONE_BONUS_COINS;
+    setLastWin(MILESTONE_BONUS_COINS);
+    startBankCountUp(MILESTONE_BONUS_COINS, false);
 
     casinoAudio.playCoinWin();
     setIsBigWin(true);
     setIsCelebrating(true);
     setLastWinBanner({
       amount: MILESTONE_BONUS_COINS,
-      label: '500 GRATIS BUNCOINS!',
+      label: '500 GRATIS BUNCOINS NAAR DE BUNBANK!',
     });
 
     if (celebrateTimeoutRef.current !== null) {
@@ -455,7 +455,7 @@ export default function App() {
       setIsCelebrating(false);
       setLastWinBanner(null);
     }, 3000);
-  }, []);
+  }, [startBankCountUp]);
 
   const triggerSpecialWinCelebration = useCallback((amount: number) => {
     if (amount < 20) return;
