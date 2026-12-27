@@ -6,6 +6,7 @@ import { type CoinFlipPhase, type CoinSide, ControlDeck } from './components/Con
 import { InfoModal } from './components/InfoModal';
 import { HuntersCounter } from './components/HuntersCounter';
 import { MarqueeHeader } from './components/MarqueeHeader';
+import { type BankMilestone } from './components/MilestoneMovieOverlay';
 import { PullLever } from './components/PullLever';
 import { type ReelColumnState, ReelGrid } from './components/ReelGrid';
 import { TheaterBackground } from './components/TheaterBackground';
@@ -34,7 +35,28 @@ const STORAGE_BALANCE_KEY = 'gouden_jackpot_saldo_pt_v2';
 const STORAGE_MUTED_KEY = 'gouden_jackpot_muted_v1';
 const STORAGE_VOLUME_KEY = 'gouden_jackpot_volume_v1';
 const STORAGE_BANK_KEY = 'gouden_jackpot_bunbank_v1';
+const STORAGE_MILESTONES_KEY = 'gouden_jackpot_bank_milestones_v1';
 const BANK_STEP_AMOUNT = 10;
+const MILESTONE_BONUS_COINS = 500;
+
+interface BankMilestones {
+  m10k: boolean;
+  m20k: boolean;
+}
+
+function loadMilestones(): BankMilestones {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_MILESTONES_KEY);
+    if (!raw) return { m10k: false, m20k: false };
+    const parsed = JSON.parse(raw) as Partial<BankMilestones>;
+    return {
+      m10k: Boolean(parsed.m10k),
+      m20k: Boolean(parsed.m20k),
+    };
+  } catch {
+    return { m10k: false, m20k: false };
+  }
+}
 
 function loadNumber(key: string, fallback: number, min = 0): number {
   try {
@@ -110,6 +132,8 @@ export default function App() {
   const [hatchStage, setHatchStage] = useState<HatchStage>('closed');
   const [hatchTotalCashout, setHatchTotalCashout] = useState(0);
   const [topUpTrigger, setTopUpTrigger] = useState(0);
+  const [milestones, setMilestones] = useState<BankMilestones>(() => loadMilestones());
+  const [milestoneMovie, setMilestoneMovie] = useState<BankMilestone | null>(null);
 
   const currentGridRef = useRef<SymbolId[][]>(cloneInitialGrid());
   const pendingTargetRef = useRef<SymbolId[][] | null>(null);
@@ -137,8 +161,10 @@ export default function App() {
   const coinPhaseRef = useRef<CoinFlipPhase>('idle');
   const mutedRef = useRef<boolean>(muted);
   const volumeRef = useRef<number>(volume);
+  const milestoneMovieRef = useRef<BankMilestone | null>(null);
 
   const isHatchActive = hatchStage !== 'closed';
+  const isMoviePlaying = milestoneMovie !== null;
 
   const bet = BET_STEPS[betIndex];
 
@@ -154,6 +180,18 @@ export default function App() {
       // Ignore storage quota errors
     }
   }, [bankBalance]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(STORAGE_MILESTONES_KEY, JSON.stringify(milestones));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [milestones]);
+
+  useEffect(() => {
+    milestoneMovieRef.current = milestoneMovie;
+  }, [milestoneMovie]);
 
   useEffect(() => {
     gambleAmountRef.current = gambleAmount;
@@ -343,6 +381,82 @@ export default function App() {
     [],
   );
 
+  // Trigger milestone movie once at 10.000 Buncoin in De BunBank and repeat once at 20.000 Buncoin
+  useEffect(() => {
+    if (
+      isCountingToBank ||
+      isSpinning ||
+      bonusPending ||
+      isHatchActive ||
+      milestoneMovie !== null
+    ) {
+      return;
+    }
+
+    let nextMilestone: BankMilestone | null = null;
+    if (bankBalance >= 10000 && !milestones.m10k) {
+      nextMilestone = 10000;
+      setMilestones((prev) => ({ ...prev, m10k: true }));
+    } else if (bankBalance >= 20000 && !milestones.m20k) {
+      nextMilestone = 20000;
+      setMilestones((prev) => ({ ...prev, m20k: true }));
+    }
+
+    if (nextMilestone !== null) {
+      if (stopSpeechRef.current) {
+        stopSpeechRef.current();
+        stopSpeechRef.current = null;
+      }
+      cancelDogSpeech();
+      setIsDogSpeaking(false);
+      setShowSpecialWinBanner(false);
+      setLastWinBanner(null);
+      if (celebrateTimeoutRef.current !== null) {
+        window.clearTimeout(celebrateTimeoutRef.current);
+        celebrateTimeoutRef.current = null;
+      }
+      setIsCelebrating(false);
+      setIsBigWin(false);
+      milestoneMovieRef.current = nextMilestone;
+      setMilestoneMovie(nextMilestone);
+    }
+  }, [
+    bankBalance,
+    bonusPending,
+    isCountingToBank,
+    isHatchActive,
+    isSpinning,
+    milestoneMovie,
+    milestones.m10k,
+    milestones.m20k,
+  ]);
+
+  const handleMilestoneMovieComplete = useCallback(() => {
+    if (milestoneMovieRef.current === null) return;
+    milestoneMovieRef.current = null;
+    setMilestoneMovie(null);
+
+    const nextBalance = Math.round(balanceRef.current) + MILESTONE_BONUS_COINS;
+    balanceRef.current = nextBalance;
+    setBalance(nextBalance);
+
+    casinoAudio.playCoinWin();
+    setIsBigWin(true);
+    setIsCelebrating(true);
+    setLastWinBanner({
+      amount: MILESTONE_BONUS_COINS,
+      label: '500 GRATIS BUNCOINS!',
+    });
+
+    if (celebrateTimeoutRef.current !== null) {
+      window.clearTimeout(celebrateTimeoutRef.current);
+    }
+    celebrateTimeoutRef.current = window.setTimeout(() => {
+      setIsCelebrating(false);
+      setLastWinBanner(null);
+    }, 3000);
+  }, []);
+
   const triggerSpecialWinCelebration = useCallback((amount: number) => {
     if (amount < 20) return;
     if (stopSpeechRef.current) {
@@ -456,7 +570,14 @@ export default function App() {
   );
 
   const handleWithdrawStep = useCallback((): boolean => {
-    if (isSpinningRef.current || isCountingRef.current || isHatchActiveRef.current) return false;
+    if (
+      isSpinningRef.current ||
+      isCountingRef.current ||
+      isHatchActiveRef.current ||
+      milestoneMovieRef.current !== null
+    ) {
+      return false;
+    }
     const availableBank = Math.round(bankBalanceRef.current);
     if (availableBank <= 0) return false;
 
@@ -562,7 +683,14 @@ export default function App() {
   );
 
   const handleTakeWin = useCallback(() => {
-    if (isSpinningRef.current || isCountingRef.current || isHatchActiveRef.current) return;
+    if (
+      isSpinningRef.current ||
+      isCountingRef.current ||
+      isHatchActiveRef.current ||
+      milestoneMovieRef.current !== null
+    ) {
+      return;
+    }
     const phase = coinPhaseRef.current;
     if (phase === 'flipping' || phase === 'lost') return;
 
@@ -711,7 +839,8 @@ export default function App() {
         infoOpen ||
         bonusActiveRef.current ||
         isCountingRef.current ||
-        isHatchActiveRef.current
+        isHatchActiveRef.current ||
+        milestoneMovieRef.current !== null
       ) {
         return;
       }
@@ -858,7 +987,7 @@ export default function App() {
     finishSpin(targetGrid, wager);
   }, [clearSpinTimers, finishSpin]);
 
-  // Automatic spin loop scheduler (paused while bonus, count-up, hatch, or info modal is active)
+  // Automatic spin loop scheduler (paused while bonus, count-up, hatch, movie, or info modal is active)
   useEffect(() => {
     if (
       !isAutoSpin ||
@@ -867,6 +996,7 @@ export default function App() {
       bonusPending ||
       isCountingToBank ||
       isHatchActive ||
+      isMoviePlaying ||
       coinFlipPhase !== 'idle'
     ) {
       return;
@@ -888,7 +1018,7 @@ export default function App() {
         autoTimeoutRef.current = null;
       }
     };
-  }, [balance, bet, bonusPending, coinFlipPhase, infoOpen, isAutoSpin, isBigWin, isCelebrating, isCountingToBank, isHatchActive, isSpinning, startSpin]);
+  }, [balance, bet, bonusPending, coinFlipPhase, infoOpen, isAutoSpin, isBigWin, isCelebrating, isCountingToBank, isHatchActive, isMoviePlaying, isSpinning, startSpin]);
 
   // Spacebar shortcut to spin or slam-stop
   useEffect(() => {
@@ -897,7 +1027,7 @@ export default function App() {
         if (e.key === 'Escape') setInfoOpen(false);
         return;
       }
-      if (bonusPending || isCountingToBank || isHatchActive || coinFlipPhase !== 'idle') return;
+      if (bonusPending || isCountingToBank || isHatchActive || isMoviePlaying || coinFlipPhase !== 'idle') return;
       if (e.code === 'Space') {
         e.preventDefault();
         if (isSpinningRef.current) {
@@ -909,7 +1039,7 @@ export default function App() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [bonusPending, coinFlipPhase, handleStop, infoOpen, isCountingToBank, isHatchActive, startSpin]);
+  }, [bonusPending, coinFlipPhase, handleStop, infoOpen, isCountingToBank, isHatchActive, isMoviePlaying, startSpin]);
 
   const handleDecreaseBet = () => {
     casinoAudio.playButtonClick();
@@ -1045,6 +1175,7 @@ export default function App() {
           isSpinning={isSpinning}
           isCountingToBank={isCountingToBank}
           isHatchActive={isHatchActive}
+          isMoviePlaying={isMoviePlaying}
           isCelebrating={isCelebrating}
           showSpecialWin={showSpecialWinBanner}
           isDogSpeaking={isDogSpeaking}
@@ -1062,6 +1193,10 @@ export default function App() {
               hatchStage={hatchStage}
               hatchTotalCashout={hatchTotalCashout}
               hatchRemainingBalance={balance}
+              milestoneMovie={milestoneMovie}
+              muted={muted}
+              volume={volume}
+              onMilestoneMovieComplete={handleMilestoneMovieComplete}
             />
             <ControlDeck
               balance={balance}
@@ -1074,10 +1209,11 @@ export default function App() {
               isBonusPending={bonusPending}
               isCountingToBank={isCountingToBank}
               isHatchActive={isHatchActive}
+              isMoviePlaying={isMoviePlaying}
               isAutoSpin={isAutoSpin}
               topUpTrigger={topUpTrigger}
-              canDecreaseBet={betIndex > 0 && !bonusPending && !isCountingToBank && !isHatchActive}
-              canIncreaseBet={betIndex < BET_STEPS.length - 1 && !bonusPending && !isCountingToBank && !isHatchActive}
+              canDecreaseBet={betIndex > 0 && !bonusPending && !isCountingToBank && !isHatchActive && !isMoviePlaying}
+              canIncreaseBet={betIndex < BET_STEPS.length - 1 && !bonusPending && !isCountingToBank && !isHatchActive && !isMoviePlaying}
               onSpin={() => startSpin(false)}
               onStop={handleStop}
               onDecreaseBet={handleDecreaseBet}
@@ -1092,7 +1228,7 @@ export default function App() {
 
           <PullLever
             pulled={leverPulled}
-            disabled={isSpinning || bonusPending || isCountingToBank || isHatchActive}
+            disabled={isSpinning || bonusPending || isCountingToBank || isHatchActive || isMoviePlaying}
             onPull={() => startSpin(true)}
           />
         </div>

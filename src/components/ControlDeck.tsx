@@ -17,6 +17,7 @@ interface ControlDeckProps {
   isBonusPending: boolean;
   isCountingToBank: boolean;
   isHatchActive: boolean;
+  isMoviePlaying: boolean;
   isAutoSpin: boolean;
   topUpTrigger: number;
   canDecreaseBet: boolean;
@@ -46,6 +47,7 @@ export const ControlDeck: React.FC<ControlDeckProps> = ({
   isBonusPending,
   isCountingToBank,
   isHatchActive,
+  isMoviePlaying,
   isAutoSpin,
   topUpTrigger,
   canDecreaseBet,
@@ -72,7 +74,8 @@ export const ControlDeck: React.FC<ControlDeckProps> = ({
     }, 760);
     return () => window.clearTimeout(timer);
   }, [topUpTrigger]);
-  const showTopUp = !isHatchActive && (balance < LOW_BALANCE_THRESHOLD || balance < bet);
+  const showTopUp =
+    !isHatchActive && !isMoviePlaying && (balance < LOW_BALANCE_THRESHOLD || balance < bet);
   const isGambleActive =
     coinFlipPhase === 'choosing' ||
     coinFlipPhase === 'flipping' ||
@@ -80,14 +83,30 @@ export const ControlDeck: React.FC<ControlDeckProps> = ({
     coinFlipPhase === 'lost';
   const isWaitingForChoice = coinFlipPhase === 'choosing' || coinFlipPhase === 'won';
   const isCoinFlipping = coinFlipPhase === 'flipping';
-  const canPickCoin = isWaitingForChoice && !isSpinning && !isCountingToBank && !isHatchActive;
+  const canPickCoin =
+    isWaitingForChoice && !isSpinning && !isCountingToBank && !isHatchActive && !isMoviePlaying;
   const canCashOutBalance =
-    !isSpinning && !isCountingToBank && !isHatchActive && !isGambleActive && balance > 100;
+    !isSpinning &&
+    !isCountingToBank &&
+    !isHatchActive &&
+    !isMoviePlaying &&
+    !isGambleActive &&
+    balance > 100;
   const canTakeWin =
-    (!isSpinning && !isCountingToBank && !isHatchActive && isWaitingForChoice && gambleAmount > 0) ||
+    (!isSpinning &&
+      !isCountingToBank &&
+      !isHatchActive &&
+      !isMoviePlaying &&
+      isWaitingForChoice &&
+      gambleAmount > 0) ||
     canCashOutBalance;
   const controlsLocked =
-    isSpinning || isBonusPending || isGambleActive || isCountingToBank || isHatchActive;
+    isSpinning ||
+    isBonusPending ||
+    isGambleActive ||
+    isCountingToBank ||
+    isHatchActive ||
+    isMoviePlaying;
 
   const getCoinRingClass = (side: CoinSide) => {
     if (coinFlipPhase === 'idle') {

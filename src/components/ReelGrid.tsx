@@ -9,6 +9,7 @@ import {
 } from '../types/slot';
 import { formatPoints } from '../utils/format';
 import { CoinHatchOverlay, type HatchStage } from './CoinHatchOverlay';
+import { type BankMilestone, MilestoneMovieOverlay } from './MilestoneMovieOverlay';
 import { SlotSymbol } from './SlotSymbol';
 
 export interface ReelColumnState {
@@ -27,6 +28,10 @@ interface ReelGridProps {
   hatchStage: HatchStage;
   hatchTotalCashout: number;
   hatchRemainingBalance: number;
+  milestoneMovie: BankMilestone | null;
+  muted: boolean;
+  volume: number;
+  onMilestoneMovieComplete: () => void;
 }
 
 export const ReelGrid: React.FC<ReelGridProps> = ({
@@ -38,6 +43,10 @@ export const ReelGrid: React.FC<ReelGridProps> = ({
   hatchStage,
   hatchTotalCashout,
   hatchRemainingBalance,
+  milestoneMovie,
+  muted,
+  volume,
+  onMilestoneMovieComplete,
 }) => {
   const [hoveredLineId, setHoveredLineId] = useState<number | null>(null);
 
@@ -417,6 +426,14 @@ export const ReelGrid: React.FC<ReelGridProps> = ({
                 stage={hatchStage}
                 totalCashout={hatchTotalCashout}
                 remainingBalance={hatchRemainingBalance}
+              />
+
+              {/* Milestone celebration video strictly inside the 5x3 reel viewport */}
+              <MilestoneMovieOverlay
+                milestone={milestoneMovie}
+                muted={muted}
+                volume={volume}
+                onComplete={onMilestoneMovieComplete}
               />
             </div>
           </div>
